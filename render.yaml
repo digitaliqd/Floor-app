@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: floor-app
+    runtime: static
+    staticPublishPath: .
+    buildCommand: ""
+    headers:
+      # always revalidate, so a new deploy reaches users at once
+      - path: /*
+        name: Cache-Control
+        value: no-cache
