@@ -14,6 +14,10 @@ const DEFAULTS = { venue: 'phoenix', symbol: '', follow: true, side: 'long', bal
 let S = load();
 let markets = [], market = null, stopWatch = null, pollTimer = null;
 let wallet = { provider: null, pk: null, usdc: null, phoenix: null };
+// watchlist, kept on this device
+const WKEY = 'floor.watch.v1';
+const watch = new Set((() => { try { const a = JSON.parse(localStorage.getItem(WKEY)); return Array.isArray(a) ? a.map(String) : []; } catch { return []; } })());
+const saveWatch = () => { try { localStorage.setItem(WKEY, JSON.stringify([...watch])); } catch {} };
 let preview = null;
 
 function load() { try { return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { return { ...DEFAULTS }; } }
@@ -94,6 +98,7 @@ function warnings(r, i) {
 }
 
 function render() {
+  watchUi();
   save();
   const i = engineInput();
   const r = sizeTrade(i);
@@ -477,8 +482,16 @@ function drawPulse() {
   $('pulseHint').textContent = VIEWS[pulse.view].hint;
   $('cgCredit').hidden = pulse.view !== 'trending';
   if (pulse.view === 'trending') return drawTrending();
-  const box = $('pulseList'); const rows = rank(pulse.stats.values(), pulse.view, pulseLimit(false));
-  if (!rows.length) { box.innerHTML = '<p class="opt">Waiting for live data…</p>'; return; }
+  const box = $('pulseList');
+  const rows = pulse.view === 'watch'
+    ? [...pulse.stats.values()].filter((st) => watch.has(st.symbol)).sort((a, b) => b.vol - a.vol)
+    : rank(pulse.stats.values(), pulse.view, pulseLimit(false));
+  if (!rows.length) {
+    box.innerHTML = '<p class="opt">' + (pulse.view === 'watch'
+      ? (watch.size ? 'Waiting for live data on your watchlist…' : 'Your watchlist is empty. On Trade, tap ☆ next to a market to add it here.')
+      : 'Waiting for live data…') + '</p>';
+    return;
+  }
   const want = rows.map((st) => {
     const r = pulseRow(st.symbol);
     const fund = st.apr == null || st.funding === 0 ? '' : `${fundingSide(st)} ${Math.abs(st.apr).toFixed(Math.abs(st.apr) >= 100 ? 0 : 1)}%/yr`;
@@ -551,6 +564,23 @@ document.querySelectorAll('#pulse [data-view]').forEach((b) => b.addEventListene
   else { const el = $('pulseState'); el.textContent = pulse.stop ? 'live' : el.textContent; }
   drawPulse();
 }));
+
+// ---------- watchlist (kept on this device) ----------
+function watchUi() {
+  const b = $('watchBtn'); if (!b) return;
+  const on = S.venue === 'phoenix' && !!S.symbol && watch.has(S.symbol);
+  b.hidden = S.venue !== 'phoenix';
+  b.textContent = on ? '★' : '☆';
+  b.setAttribute('aria-pressed', String(on));
+  b.title = on ? 'Remove from watchlist' : 'Add to watchlist';
+  b.setAttribute('aria-label', b.title);
+}
+$('watchBtn').addEventListener('click', () => {
+  if (S.venue !== 'phoenix' || !S.symbol) return;
+  if (watch.has(S.symbol)) watch.delete(S.symbol); else watch.add(S.symbol);
+  saveWatch(); watchUi();
+  if (pulse.view === 'watch') drawPulse();
+});
 
 fill(); render(); setupTips();
 if (S.venue === 'phoenix') loadMarkets().then(startPulse); else { net('Manual mode', false); startPulse(); }

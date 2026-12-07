@@ -11,6 +11,7 @@ Private repository. Copyright (c) 2026 DIGITALIQD. All rights reserved, except t
 | Phase | What | State |
 | --- | --- | --- |
 | 1 | App shell: Trade, Markets, News, Community and Wallet tabs; installable app | built |
+| 1b | Simple / Pro view, plain-English explainers, watchlist | built |
 | 2 | News feed (small server that collects headlines) | next |
 | 3 | Spot swaps through Jupiter | planned |
 | 4 | Community: wallet sign-in, chat rooms, shared trade ideas | planned |

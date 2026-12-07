@@ -32,6 +32,13 @@
 
 <main class="wrap">
 <div class="tab" id="tab-trade" data-tab="trade">
+  <div class="modebar"><span class="lab">View</span>
+    <div class="seg sm" role="group" aria-label="Simple or Pro view">
+      <button type="button" id="viewSimple" aria-pressed="true">Simple</button>
+      <button type="button" id="viewPro" aria-pressed="false">Pro</button>
+    </div>
+    <span class="modehint" id="modeHint">The essentials. Switch to Pro for fees, funding and margin options.</span>
+  </div>
   <section class="intro">
     <h1>Size every perp trade from your risk, not your leverage.</h1>
     <p class="sub">Pick how much of your account you can lose, set a stop, and get the position size, the margin, and the exact liquidation price from Phoenix's real margin tiers. Then place it with the stop and target already attached.</p>
@@ -53,7 +60,7 @@
 
       <div class="f" id="marketRow">
         <label for="market">Market</label>
-        <div class="mrow"><select id="market"><option>Loading markets…</option></select><label class="check sm"><input id="follow" type="checkbox" checked> Follow live price</label></div>
+        <div class="mrow"><button type="button" class="star" id="watchBtn" aria-pressed="false" aria-label="Add to watchlist" title="Add to watchlist">☆</button><select id="market"><option>Loading markets…</option></select><label class="check sm"><input id="follow" type="checkbox" checked> Follow live price</label></div>
         <p class="note" id="marketNote"></p>
       </div>
 
@@ -67,7 +74,7 @@
 
       <div class="row2">
         <div class="f"><label for="bal">Balance</label><div class="unit"><input id="bal" type="number" inputmode="decimal" min="0" step="any"><span>USDC</span></div></div>
-        <div class="f"><label for="risk">Risk per trade</label><div class="unit"><input id="risk" type="number" inputmode="decimal" min="0" step="0.05"><span>%</span></div></div>
+        <div class="f"><label for="risk">Risk per trade <button type="button" class="tip" data-tip="risk" aria-label="What is risk per trade?">?</button></label><div class="unit"><input id="risk" type="number" inputmode="decimal" min="0" step="0.05"><span>%</span></div></div>
       </div>
       <div class="chips" role="group" aria-label="Risk presets">
         <button type="button" class="chip" data-risk="0.25">0.25%</button>
@@ -78,15 +85,15 @@
       </div>
       <div class="row2">
         <div class="f"><label for="entry">Entry price</label><input id="entry" type="number" inputmode="decimal" min="0" step="any"></div>
-        <div class="f"><label for="stop">Stop price</label><input id="stop" type="number" inputmode="decimal" min="0" step="any"></div>
+        <div class="f"><label for="stop">Stop price <button type="button" class="tip" data-tip="stop" aria-label="What is a stop?">?</button></label><input id="stop" type="number" inputmode="decimal" min="0" step="any"></div>
       </div>
       <div class="f"><label for="tp">Take-profit <span class="opt">(optional)</span></label><input id="tp" type="number" inputmode="decimal" min="0" step="any"></div>
       <div class="f">
-        <label for="levn">Leverage <span class="opt" id="levCap"></span></label>
+        <label for="levn">Leverage <button type="button" class="tip" data-tip="leverage" aria-label="What is leverage?">?</button> <span class="opt" id="levCap"></span></label>
         <div class="levrow"><input id="lev" type="range" min="1" max="20" step="1" aria-label="Leverage slider"><div class="unit"><input id="levn" type="number" min="1" step="1"><span>×</span></div></div>
       </div>
 
-      <div class="f">
+      <div class="f pro">
         <span class="lab">Margin mode</span>
         <div class="seg" role="group" aria-label="Margin mode">
           <button type="button" id="modeIso" aria-pressed="true">Isolated</button>
@@ -95,7 +102,7 @@
         <p class="note" id="modeNote"></p>
       </div>
 
-      <details class="adv" id="adv">
+      <details class="adv pro" id="adv">
         <summary>Fees, margin and funding</summary>
         <div class="row2 gap">
           <div class="f"><label for="fee">Taker fee</label><div class="unit"><input id="fee" type="number" step="0.001" min="0"><span>%</span></div></div>
@@ -126,21 +133,21 @@
               <div class="bigsub"><span class="num" id="oQty">—</span> · <span id="oSide">—</span> at <span class="num" id="oEntry">—</span></div>
             </div>
             <div class="kv two">
-              <div><b id="oRisk">—</b><span>lost if stopped</span></div>
-              <div><b id="oMargin">—</b><span id="oMarginL">margin</span></div>
+              <div><b id="oRisk">—</b><span>lost if stopped <button type="button" class="tip" data-tip="loss" aria-label="Explain">?</button></span></div>
+              <div><b id="oMargin">—</b><span><span id="oMarginL">margin</span> <button type="button" class="tip" data-tip="margin" aria-label="What is margin?">?</button></span></div>
             </div>
           </div>
           <div class="fig" id="fig"><svg id="scale" role="img" aria-label="Price scale with liquidation, stop, entry, breakeven and target"></svg></div>
           <div class="kv">
             <div><b id="oDist">—</b><span>stop distance</span></div>
-            <div id="kLiq"><b id="oLiq">—</b><span id="oLiqL">liquidation price</span></div>
+            <div id="kLiq"><b id="oLiq">—</b><span><span id="oLiqL">liquidation price</span> <button type="button" class="tip" data-tip="liq" aria-label="What is liquidation?">?</button></span></div>
             <div id="kLiqD"><b id="oLiqD">—</b><span id="oLiqDL">liquidation distance</span></div>
-            <div><b id="oMaxL">—</b><span>max leverage for your buffer</span></div>
-            <div><b id="oFees">—</b><span>fees in and out at stop</span></div>
-            <div><b id="oAcct">—</b><span>position vs balance</span></div>
+            <div class="pro"><b id="oMaxL">—</b><span>max leverage for your buffer</span></div>
+            <div class="pro"><b id="oFees">—</b><span>fees in and out at stop</span></div>
+            <div class="pro"><b id="oAcct">—</b><span>position vs balance</span></div>
             <div><b id="oRR">—</b><span id="oRRL">reward at target</span></div>
-            <div><b id="oBE">—</b><span>breakeven after fees</span></div>
-            <div><b id="oFund">—</b><span id="oFundL">funding over hold</span></div>
+            <div class="pro"><b id="oBE">—</b><span>breakeven after fees</span></div>
+            <div class="pro"><b id="oFund">—</b><span id="oFundL">funding over hold</span></div>
           </div>
         </div>
       </section>
@@ -165,19 +172,19 @@
   </section>
 
   <div class="band2">
-    <section class="card">
+    <section class="card pro">
       <h2>Same trade, every leverage</h2>
       <p class="sub tight">Size and risk stay the same; only the margin you lock up and the liquidation point move. Tap a row to use it.</p>
       <div class="scroll"><table><thead><tr><th>Leverage</th><th>Margin</th><th>Liquidation</th><th>Distance</th><th>Status</th></tr></thead><tbody id="levTable"></tbody></table></div>
     </section>
-    <section class="card">
+    <section class="card pro">
       <h2>Grow size as the account grows</h2>
       <p class="sub tight">Fixed-fraction sizing: the same risk % of whatever the balance is, with the same stop distance.</p>
       <div class="scroll"><table><thead><tr><th>Balance</th><th>Change</th><th>Risk</th><th>Position</th><th>Margin</th></tr></thead><tbody id="ladder"></tbody></table></div>
     </section>
   </div>
 
-  <section class="card">
+  <section class="card pro">
     <h2>Add to a winner without adding risk</h2>
     <p class="sub tight">Price moved your way. Move the stop for the whole position, then see how much you can add so the loss at the new stop is still no more than your original risk.</p>
     <div class="row2 pyr">
@@ -209,7 +216,7 @@
     <div class="qr" id="tipQr" role="img" aria-label="Solana Pay QR code for a tip"></div>
   </section>
 
-  <details class="card notes">
+  <details class="card notes pro">
     <summary>How the numbers are worked out</summary>
     <ul>
       <li>Risk in dollars = balance × risk %. Quantity = risk ÷ (|entry − stop| + fee × (entry + stop)) with fees counted, or risk ÷ |entry − stop| without.</li>
@@ -236,6 +243,7 @@
         <button type="button" role="tab" data-view="movers" aria-selected="false">Movers</button>
         <button type="button" role="tab" data-view="funding" aria-selected="false">Crowded</button>
         <button type="button" role="tab" data-view="trending" aria-selected="false">Trending</button>
+        <button type="button" role="tab" data-view="watch" aria-selected="false">Watchlist</button>
       </div>
     </div>
     <div class="pulseList" id="pulseList" role="list"><p class="opt">Loading live Phoenix markets…</p></div>
@@ -285,5 +293,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <script type="module" src="js/app.js"></script>
 <script type="module" src="js/shell.js"></script>
+<div class="pop" id="tipPop" role="dialog" aria-modal="false" hidden><p id="tipText"></p><button type="button" class="btn" id="tipClose">Got it</button></div>
 </body>
 </html>
