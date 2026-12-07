@@ -2,6 +2,8 @@
 
 The all-in-one Solana trading app: size and place trades, follow the markets and the news, and talk with other traders. Built as a web app (PWA) and packaged for the Solana dApp Store.
 
+**Live:** https://floor-app-sdkf.onrender.com
+
 Private repository. Copyright (c) 2026 DIGITALIQD. All rights reserved, except the parts noted below.
 
 ## Status
