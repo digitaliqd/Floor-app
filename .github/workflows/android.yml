@@ -1,0 +1,79 @@
+# Builds the Floor Android app (APK) for the Solana dApp Store with `solana-mobile webshell`.
+# Run it from GitHub: Actions > "Build Android app" > Run workflow.
+#
+# Secrets (repo Settings > Secrets and variables > Actions):
+#   FLOOR_KEYSTORE_PASSWORD  required. A strong password you choose and keep safe.
+#   FLOOR_KEYSTORE_B64       add after the first run (see below). Every dApp Store update must be signed with the same key.
+#
+# First run (no FLOOR_KEYSTORE_B64 yet): a new signing key is created and uploaded as the artifact "floor-signing-key".
+# Download it, keep a backup somewhere safe, and add it as FLOOR_KEYSTORE_B64 (the file content is already base64).
+name: Build Android app
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: Version code (whole number; must go up by at least 1 for every dApp Store release)
+        default: '1'
+        required: true
+      version_name:
+        description: Version name shown to users
+        default: '1.0.0'
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_ID: fun.floortrade.app
+      SITE: https://www.floortrade.fun
+      SOLANA_MOBILE_KEYSTORE_PASSWORD: ${{ secrets.FLOOR_KEYSTORE_PASSWORD }}
+      SOLANA_MOBILE_KEY_PASSWORD: ${{ secrets.FLOOR_KEYSTORE_PASSWORD }}
+      KEYSTORE_B64: ${{ secrets.FLOOR_KEYSTORE_B64 }}
+      CI: 'true'
+    steps:
+      - name: Check the password secret
+        run: |
+          if [ -z "$SOLANA_MOBILE_KEYSTORE_PASSWORD" ]; then echo "::error::Add the FLOOR_KEYSTORE_PASSWORD secret first (at least 6 characters)."; exit 1; fi
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: android-actions/setup-android@v3
+      - name: Restore the signing key
+        run: |
+          mkdir -p "$RUNNER_TEMP/key"
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/key/floor-release.jks"
+            echo "NEW_KEY=false" >> "$GITHUB_ENV"
+          else
+            echo "No FLOOR_KEYSTORE_B64 secret: a new signing key will be created."
+            echo "NEW_KEY=true" >> "$GITHUB_ENV"
+          fi
+      - name: Generate the Android project
+        run: |
+          npx --yes solana-mobile@latest webshell init floor-android \
+            --manifest "$SITE/manifest.json" --url "$SITE/#trade" \
+            --app-name Floor --application-id "$APP_ID" \
+            --version-code "${{ inputs.version_code }}" --version-name "${{ inputs.version_name }}" \
+            --keystore-path "$RUNNER_TEMP/key/floor-release.jks" --keystore-alias floor < /dev/null
+      - name: Build the signed APK
+        run: npx --yes solana-mobile@latest webshell build floor-android --keystore-path "$RUNNER_TEMP/key/floor-release.jks" --keystore-alias floor < /dev/null
+      - name: Name the APK
+        run: |
+          cp floor-android/app/build/outputs/apk/release/app-release.apk "floor-${{ inputs.version_name }}-${{ inputs.version_code }}.apk"
+          sha256sum floor-*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: floor-apk-${{ inputs.version_name }}-${{ inputs.version_code }}
+          path: floor-*.apk
+      - name: Prepare the new signing key for download
+        if: env.NEW_KEY == 'true'
+        run: base64 -w0 "$RUNNER_TEMP/key/floor-release.jks" > floor-signing-key.b64.txt
+      - uses: actions/upload-artifact@v4
+        if: env.NEW_KEY == 'true'
+        with:
+          name: floor-signing-key
+          path: floor-signing-key.b64.txt
+          retention-days: 3
