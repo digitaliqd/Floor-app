@@ -7,5 +7,5 @@ export const CONFIG = {
   // Default Solana RPC. Users can change it under Settings; a dedicated RPC is more reliable.
   rpcUrl: 'https://api.mainnet-beta.solana.com',
   // News relay (news-relay/worker.js on Cloudflare). Empty = News tab shows "being connected".
-  newsUrl: '',
+  newsUrl: 'https://floor-news.digitaliqdd.workers.dev/news',
 };
