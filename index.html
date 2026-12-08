@@ -313,8 +313,21 @@
 </div>
 
 <div class="tab" id="tab-news" data-tab="news" hidden>
-  <section class="intro"><h1>News</h1><p>Crypto and Solana headlines in one feed.</p></section>
-  <section class="card soon"><h2>Coming next</h2><p>The news feed is the next build phase: headlines from trusted crypto sources, filtered for the markets you trade.</p></section>
+  <section class="intro"><h1>News</h1><p>Headlines from CoinDesk, Cointelegraph, Bitcoin Magazine and Blockstream in one feed. Tap a headline to read it on the publisher's site.</p></section>
+  <section class="card news" aria-labelledby="nwH">
+    <div class="pulseHead">
+      <h2 id="nwH">Latest <span class="live" id="nwState">idle</span></h2>
+      <div class="seg sm nwSrc" id="nwSrc" role="tablist" aria-label="Source">
+        <button type="button" role="tab" data-src="all" aria-selected="true">All</button>
+        <button type="button" role="tab" data-src="coindesk" aria-selected="false">CoinDesk</button>
+        <button type="button" role="tab" data-src="cointelegraph" aria-selected="false">Cointelegraph</button>
+        <button type="button" role="tab" data-src="btcmag" aria-selected="false">Bitcoin Mag</button>
+        <button type="button" role="tab" data-src="blockstream" aria-selected="false">Blockstream</button>
+      </div>
+    </div>
+    <ul class="nwList" id="nwList"><li class="opt">Open this tab to load headlines…</li></ul>
+    <p class="opt fine">Headlines link to each publisher's own site; Floor does not copy articles. News is not advice.</p>
+  </section>
 </div>
 
 <div class="tab" id="tab-community" data-tab="community" hidden>
@@ -356,6 +369,7 @@
 <script type="module" src="js/shell.js"></script>
 <script type="module" src="js/swapui.js"></script>
 <script type="module" src="js/launches.js"></script>
+<script type="module" src="js/news.js"></script>
 <div class="pop" id="tipPop" role="dialog" aria-modal="false" hidden><p id="tipText"></p><button type="button" class="btn" id="tipClose">Got it</button></div>
 </body>
 </html>

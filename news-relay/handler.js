@@ -1,0 +1,39 @@
+// Floor news relay: a free Cloudflare Worker. Browsers cannot read news sites' RSS directly (no CORS),
+// so this fetches the feeds, keeps headlines only, caches the result for 10 minutes and serves JSON.
+// Deploy: Cloudflare dashboard > Workers & Pages > Create > Worker > paste worker.js (built by build.mjs)
+// (or run `npx wrangler deploy` in this folder). Then put the worker URL in js/config.js (newsUrl).
+import { FEEDS, parseFeed, merge } from './feeds.js';
+
+const TTL = 600; // seconds
+const UA = 'FloorNews/1.0 (+https://floortrade.fun; headlines with links back)';
+const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET', 'content-type': 'application/json; charset=utf-8' };
+
+async function build() {
+  const perFeed = await Promise.all(FEEDS.map(async (f) => {
+    try {
+      const r = await fetch(f.url, { headers: { 'user-agent': UA, accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' }, cf: { cacheTtl: TTL } });
+      if (!r.ok) return { source: f.id, items: [], error: r.status };
+      return { source: f.id, items: parseFeed(await r.text()).slice(0, 30) };
+    } catch (e) { return { source: f.id, items: [], error: 'fetch' }; }
+  }));
+  return {
+    updated: Date.now(),
+    sources: FEEDS.map((f) => { const p = perFeed.find((x) => x.source === f.id); return { id: f.id, name: f.name, ok: !p.error, count: p.items.length }; }),
+    items: merge(perFeed),
+  };
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
+    const url = new URL(req.url);
+    if (url.pathname !== '/' && url.pathname !== '/news') return new Response('Not found', { status: 404, headers: cors });
+    const cache = caches.default; const key = new Request(url.origin + '/news');
+    let res = await cache.match(key);
+    if (!res) {
+      res = new Response(JSON.stringify(await build()), { headers: { ...cors, 'cache-control': `public, max-age=${TTL}` } });
+      ctx.waitUntil(cache.put(key, res.clone()));
+    }
+    return res;
+  },
+};

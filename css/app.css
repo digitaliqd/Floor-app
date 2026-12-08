@@ -267,3 +267,13 @@ body[data-view=simple] .pro{display:none!important}
 .lnRisk.bad{color:var(--org);font-weight:600}.lnRisk.bad::before{content:"✕"}
 .lnBuy{min-height:40px;padding:0 14px}
 @media (max-width:640px){.lnList{grid-template-columns:1fr}}
+
+/* News */
+.nwSrc{flex-wrap:wrap}
+.nwList{list-style:none;margin:0;padding:0}
+.nwItem{padding:12px 0;border-top:1px solid var(--line)}
+.nwItem:first-child{border-top:0}
+.nwItem a{color:var(--ink);text-decoration:none;font-weight:600;line-height:1.35;display:block}
+.nwItem a:hover{text-decoration:underline}
+.nwMeta{display:block;font-size:12.5px;color:var(--mute);margin-top:4px}
+@media (max-width:640px){.nwSrc{overflow-x:auto;flex-wrap:nowrap;max-width:100%}}

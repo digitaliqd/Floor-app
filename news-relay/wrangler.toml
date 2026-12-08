@@ -1,0 +1,3 @@
+name = "floor-news"
+main = "worker.js"  # run `node build.mjs` first
+compatibility_date = "2026-12-01"

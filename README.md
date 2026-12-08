@@ -44,3 +44,8 @@ manifest.json     install metadata and icons
 The Trade and Markets screens reuse [Perp Sizer](https://github.com/digitaliqd/perp-sizer), released under the MIT licence; its licence is kept in `LICENSE-perp-sizer`. Perp Sizer itself stays a separate, public project.
 
 Not financial advice.
+
+
+## Phase B and C
+- **Markets → Solana tokens:** new Pump.fun launches and trending tokens from Jupiter, with safety flags and a Buy button into Swap (`js/launches.js`).
+- **News:** headlines from CoinDesk, Cointelegraph, Bitcoin Magazine and Blockstream via a small Cloudflare Worker (`news-relay/`, see its README). Set `newsUrl` in `js/config.js`.
