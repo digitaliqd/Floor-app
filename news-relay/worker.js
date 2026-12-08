@@ -51,16 +51,15 @@ function merge(perFeed, limit = 120) {
 // (or run `npx wrangler deploy` in this folder). Then put the worker URL in js/config.js (newsUrl).
 
 const TTL = 600; // seconds
-const UAS = ['FloorNews/1.0 (+https://floortrade.fun; headlines with links back)',
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'];
+const UA = 'FloorNews/1.0 (+https://floortrade.fun; headlines with links back)';
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET', 'content-type': 'application/json; charset=utf-8' };
 
 async function build() {
   const perFeed = await Promise.all(FEEDS.map(async (f) => {
     let error = 'empty';
-    for (const url of [f.url, f.alt].filter(Boolean)) for (const ua of UAS) {
+    for (const url of [f.url, f.alt].filter(Boolean)) {
       try {
-        const r = await fetch(url, { headers: { 'user-agent': ua, accept: 'application/rss+xml, application/xml, text/xml, */*' }, cf: { cacheTtl: TTL } });
+        const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml, */*' }, cf: { cacheTtl: TTL } });
         if (!r.ok) { error = r.status; continue; }
         const items = parseFeed(await r.text()).slice(0, 30);
         if (items.length) return { source: f.id, items };
