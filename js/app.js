@@ -315,7 +315,7 @@ async function connectWith(p) {
 }
 
 function walletUi() {
-  window.dispatchEvent(new CustomEvent('floor:wallet', { detail: { pk: wallet.pk ? String(wallet.pk) : null, short: wallet.pk ? short(wallet.pk) : null, usdc: wallet.usdc } }));
+  window.dispatchEvent(new CustomEvent('floor:wallet', { detail: { pk: wallet.pk ? String(wallet.pk) : null, short: wallet.pk ? short(wallet.pk) : null, usdc: wallet.usdc, provider: wallet.provider, rpcUrl: S.rpcUrl } }));
   $('walletBtn').textContent = wallet.pk ? short(wallet.pk) + (wallet.usdc != null ? ' · ' + usd(wallet.usdc, 0) : '') : 'Connect wallet';
   const u = $('useWallet'); u.hidden = !(wallet.usdc > 0); u.textContent = 'Use wallet: ' + usd(wallet.usdc, 0);
 }

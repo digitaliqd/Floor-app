@@ -32,6 +32,11 @@
 
 <main class="wrap">
 <div class="tab" id="tab-trade" data-tab="trade">
+  <div class="tradeSwitch seg" role="group" aria-label="Trade type">
+    <button type="button" id="tsPerps" aria-pressed="true">Perps</button>
+    <button type="button" id="tsSwap" aria-pressed="false">Swap</button>
+  </div>
+  <div id="perpsPane">
   <div class="modebar"><span class="lab">View</span>
     <div class="seg sm" role="group" aria-label="Simple or Pro view">
       <button type="button" id="viewSimple" aria-pressed="true">Simple</button>
@@ -227,6 +232,47 @@
       <li>This is a sizing tool, not trading advice. Perpetual futures can lose more than you expect; trade only what you can afford to lose.</li>
     </ul>
   </details>
+  </div>
+
+  <div id="swapPane" hidden>
+    <section class="intro"><h1>Swap</h1><p>Buy or sell any Solana token at the best price across Solana exchanges, routed by Jupiter. You sign in your own wallet; Floor never holds your funds.</p></section>
+    <div class="swapGrid">
+      <section class="card swapBox" aria-live="polite">
+        <div class="swSide">
+          <label class="lab" for="swIn">You pay</label>
+          <div class="swRow"><input id="swIn" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"><button type="button" class="tokBtn" id="swFromBtn" aria-label="Choose the token you pay with"></button></div>
+          <div class="swSub"><span id="swFromBal"></span><span><button type="button" class="chip" id="swMax" hidden>Max</button> <span id="swFromUsd"></span></span></div>
+        </div>
+        <button type="button" class="flip" id="swFlip" aria-label="Switch the two tokens">&#8645;</button>
+        <div class="swSide">
+          <span class="lab">You receive (estimate)</span>
+          <div class="swRow"><output id="swOut" class="swOut">0</output><button type="button" class="tokBtn" id="swToBtn" aria-label="Choose the token you receive"></button></div>
+          <div class="swSub"><span></span><span id="swToUsd"></span></div>
+        </div>
+        <dl class="swQuote" id="swQuote" hidden>
+          <div><dt>Rate</dt><dd id="swRate">—</dd></div>
+          <div><dt>Price impact</dt><dd id="swImpact">—</dd></div>
+          <div><dt>Jupiter fee</dt><dd id="swFee">—</dd></div>
+          <div><dt>Route</dt><dd id="swRoute">—</dd></div>
+        </dl>
+        <button class="btn dark wide" id="swGo" type="button">Connect wallet</button>
+        <p class="note" id="swNote"></p>
+      </section>
+      <section class="card swapSafe">
+        <h2 id="swSafeH">Safety check</h2>
+        <ul class="safe" id="swSafe"></ul>
+        <p class="note">Signals from Jupiter's token data. They help spot common traps; they do not make a token safe. New tokens can go to zero.</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="pick" id="tokPick" role="dialog" aria-modal="true" aria-labelledby="tokPickH" hidden>
+    <div class="pickBox card">
+      <div class="pickHead"><h2 id="tokPickH">Choose a token</h2><button type="button" class="x" id="tokPickClose" aria-label="Close">&times;</button></div>
+      <input id="tokQ" type="search" placeholder="Search name, symbol or paste an address" autocomplete="off">
+      <div class="pickList" id="tokList" role="listbox"></div>
+    </div>
+  </div>
 </div>
 
 <div class="tab" id="tab-markets" data-tab="markets" hidden>
@@ -293,6 +339,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <script type="module" src="js/app.js"></script>
 <script type="module" src="js/shell.js"></script>
+<script type="module" src="js/swapui.js"></script>
 <div class="pop" id="tipPop" role="dialog" aria-modal="false" hidden><p id="tipText"></p><button type="button" class="btn" id="tipClose">Got it</button></div>
 </body>
 </html>
