@@ -4,7 +4,7 @@ export const FEEDS = [
   { id: 'coindesk', name: 'CoinDesk', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/' },
   { id: 'cointelegraph', name: 'Cointelegraph', url: 'https://cointelegraph.com/rss' },
   { id: 'btcmag', name: 'Bitcoin Magazine', url: 'https://bitcoinmagazine.com/.rss/full/' },
-  { id: 'solana', name: 'Solana', url: 'https://solana.com/news/rss.xml' },
+  { id: 'solana', name: 'Solana', url: 'https://solana.com/news/rss.xml', alt: 'https://solana.com/news/sitemap-news.xml' },
 ];
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -23,12 +23,12 @@ const tag = (xml, name) => { const m = xml.match(new RegExp(`<${name}(?:\\s[^>]*
 /** RSS 2.0 or Atom text -> [{ title, link, published (ms) }] with http(s) links only. */
 export function parseFeed(xml) {
   const out = [];
-  const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
+  const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || xml.match(/<url[\s>][\s\S]*?<\/url>/gi) || [];
   for (const b of blocks) {
-    const title = decode(tag(b, 'title'));
-    let link = decode(tag(b, 'link'));
+    const title = decode(tag(b, 'title') || tag(b, 'news:title'));
+    let link = decode(tag(b, 'link') || tag(b, 'loc'));
     if (!link) { const m = b.match(/<link[^>]*href="([^"]+)"/i); link = m ? decode(m[1]) : ''; }
-    const when = Date.parse(decode(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date')));
+    const when = Date.parse(decode(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date') || tag(b, 'news:publication_date')));
     if (!title || !/^https?:\/\//i.test(link)) continue;
     out.push({ title: title.slice(0, 240), link, published: Number.isFinite(when) ? when : null });
   }

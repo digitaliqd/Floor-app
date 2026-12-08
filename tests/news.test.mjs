@@ -24,3 +24,7 @@ test('client keeps only https items from known sources', () => {
   assert.equal(pick(data).length, 2); assert.equal(pick(data, 'btcmag').length, 1); assert.deepEqual(pick(null), []);
 });
 test('time ago', () => { const n = 1e12; assert.equal(ago(n - 30e3, n), 'just now'); assert.equal(ago(n - 5 * 60e3, n), '5m ago'); assert.equal(ago(n - 3 * 3600e3, n), '3h ago'); });
+test('reads a Google News sitemap', () => {
+  const x = `<urlset><url><loc>https://solana.com/news/a</loc><news:news><news:publication_date>2026-12-06T08:00:00.000Z</news:publication_date><news:title>Solana post</news:title></news:news></url></urlset>`;
+  const it = parseFeed(x); assert.equal(it[0].title, 'Solana post'); assert.equal(it[0].link, 'https://solana.com/news/a'); assert.ok(it[0].published);
+});
