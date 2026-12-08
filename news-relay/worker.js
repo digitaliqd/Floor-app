@@ -5,7 +5,7 @@ const FEEDS = [
   { id: 'coindesk', name: 'CoinDesk', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/' },
   { id: 'cointelegraph', name: 'Cointelegraph', url: 'https://cointelegraph.com/rss' },
   { id: 'btcmag', name: 'Bitcoin Magazine', url: 'https://bitcoinmagazine.com/.rss/full/' },
-  { id: 'blockstream', name: 'Blockstream', url: 'https://blog.blockstream.com/rss/' },
+  { id: 'solana', name: 'Solana', url: 'https://solana.com/news/rss.xml' },
 ];
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -37,7 +37,7 @@ function parseFeed(xml) {
 }
 
 /** Merge feeds newest first, drop duplicate links, keep a fixed number. */
-function merge(perFeed, limit = 80) {
+function merge(perFeed, limit = 120) {
   const seen = new Set(); const all = [];
   for (const { source, items } of perFeed) for (const it of items) {
     if (seen.has(it.link)) continue; seen.add(it.link); all.push({ ...it, source });

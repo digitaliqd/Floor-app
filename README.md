@@ -48,4 +48,4 @@ Not financial advice.
 
 ## Phase B and C
 - **Markets → Solana tokens:** new Pump.fun launches and trending tokens from Jupiter, with safety flags and a Buy button into Swap (`js/launches.js`).
-- **News:** headlines from CoinDesk, Cointelegraph, Bitcoin Magazine and Blockstream via a small Cloudflare Worker (`news-relay/`, see its README). Set `newsUrl` in `js/config.js`.
+- **News:** headlines from CoinDesk, Cointelegraph, Bitcoin Magazine and Solana's official news via a small Cloudflare Worker (`news-relay/`, see its README). Set `newsUrl` in `js/config.js`.

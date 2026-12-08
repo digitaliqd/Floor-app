@@ -16,8 +16,8 @@ test('reads RSS: decodes entities and CDATA, strips tags, keeps only http(s) lin
 test('reads Atom links', () => { assert.equal(parseFeed(ATOM)[0].link, 'https://b.com/x'); });
 test('decode handles numeric entities', () => { assert.equal(decode('Bitcoin&#8217;s &#x24;100K'), 'Bitcoin’s $100K'); });
 test('merge sorts newest first and removes duplicates', () => {
-  const out = merge([{ source: 'coindesk', items: parseFeed(RSS) }, { source: 'blockstream', items: [...parseFeed(ATOM), ...parseFeed(RSS)] }]);
-  assert.deepEqual(out.map((x) => x.source), ['blockstream', 'coindesk']);
+  const out = merge([{ source: 'coindesk', items: parseFeed(RSS) }, { source: 'solana', items: [...parseFeed(ATOM), ...parseFeed(RSS)] }]);
+  assert.deepEqual(out.map((x) => x.source), ['solana', 'coindesk']);
 });
 test('client keeps only https items from known sources', () => {
   const data = { items: [{ title: 'a', link: 'https://x', source: 'coindesk' }, { title: 'b', link: 'http://x', source: 'coindesk' }, { title: 'c', link: 'https://y', source: 'evil' }, { title: 'd', link: 'https://z', source: 'btcmag' }] };

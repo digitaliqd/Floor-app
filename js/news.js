@@ -2,7 +2,7 @@
 // each opens the publisher's page. The last feed is kept on the device so the tab opens instantly.
 import { CONFIG } from './config.js';
 
-export const SOURCES = { coindesk: 'CoinDesk', cointelegraph: 'Cointelegraph', btcmag: 'Bitcoin Magazine', blockstream: 'Blockstream' };
+export const SOURCES = { coindesk: 'CoinDesk', cointelegraph: 'Cointelegraph', btcmag: 'Bitcoin Magazine', solana: 'Solana' };
 const KEY = 'floor.news.v1';
 const REFRESH_MS = 5 * 60e3;
 
