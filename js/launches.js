@@ -69,7 +69,9 @@ if (typeof document !== 'undefined' && document.getElementById('lnList')) {
       const ic = el('div', 'lnIc');
       if (t.icon) { const im = el('img'); im.src = t.icon; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.onerror = () => im.remove(); ic.append(im); }
       else ic.textContent = t.symbol.slice(0, 1);
-      const main = el('div', 'lnMain');
+      const main = el('button', 'lnMain pfMain'); main.type = 'button';
+      main.setAttribute('aria-label', `Details for ${t.symbol}`);
+      main.addEventListener('click', () => window.dispatchEvent(new CustomEvent('floor:token', { detail: { mint: t.mint, token: t } })));
       const top = el('div', 'lnTop');
       top.append(el('strong', null, t.symbol), el('span', 'lnName', t.name));
       const sub = el('div', 'lnSub');
@@ -85,7 +87,7 @@ if (typeof document !== 'undefined' && document.getElementById('lnList')) {
       main.append(top, sub, risk);
       const buy = el('button', 'btn dark lnBuy', 'Buy'); buy.type = 'button';
       buy.setAttribute('aria-label', 'Buy ' + t.symbol);
-      buy.addEventListener('click', () => window.dispatchEvent(new CustomEvent('floor:buy', { detail: { mint: t.mint } })));
+      buy.addEventListener('click', () => window.dispatchEvent(new CustomEvent('floor:buy', { detail: { mint: t.mint, token: t } })));
       row.append(ic, main, buy);
       list.append(row);
     }

@@ -201,15 +201,22 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('tokP
 // ---------- wallet ----------
 window.addEventListener('floor:wallet', (e) => { st.wallet = e.detail || {}; loadBalances(); setGo(); });
 
-// Other screens can open the swap with a token chosen: dispatch 'floor:buy' with { mint }.
-window.addEventListener('floor:buy', async (e) => {
-  const mint = e.detail && e.detail.mint; if (!mint) return;
-  let t = meta.get(mint);
+// Other screens can open the swap with a token chosen: dispatch 'floor:buy' or 'floor:sell' with { mint, token? }.
+async function tokenFor(detail) {
+  const mint = detail && detail.mint; if (!mint) return null;
+  let t = meta.get(mint) || (detail.token && detail.token.mint === mint && detail.token.decimals != null ? detail.token : null);
   if (!t) { try { t = (await searchTokens(mint)).find((x) => x.mint === mint); } catch {} }
-  if (!t) return;
-  meta.set(t.mint, t); st.from = st.from.mint === t.mint ? { ...USDC } : st.from; st.to = t;
-  if (location.hash !== '#trade') location.hash = '#trade';
-  showPane('swap'); drawTokens(); loadBalances();
+  if (t) meta.set(t.mint, t);
+  return t;
+}
+function openSwap() { if (location.hash !== '#trade') location.hash = '#trade'; showPane('swap'); drawTokens(); loadBalances(); }
+window.addEventListener('floor:buy', async (e) => {
+  const t = await tokenFor(e.detail); if (!t) return;
+  st.from = st.from.mint === t.mint ? (t.mint === USDC.mint ? { ...SOL } : { ...USDC }) : st.from; st.to = t; openSwap();
+});
+window.addEventListener('floor:sell', async (e) => {
+  const t = await tokenFor(e.detail); if (!t) return;
+  st.from = t; st.to = t.mint === USDC.mint ? { ...SOL } : { ...USDC }; openSwap();
 });
 
 let pane = 'perps'; try { pane = localStorage.getItem('floor.tradepane.v1') || 'perps'; } catch {}

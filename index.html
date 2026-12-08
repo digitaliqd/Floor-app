@@ -336,7 +336,7 @@
 </div>
 
 <div class="tab" id="tab-wallet" data-tab="wallet" hidden>
-  <section class="intro"><h1>Wallet</h1><p>Connect a Solana wallet to read your USDC balance and sign orders. Floor never sees your keys.</p></section>
+  <section class="intro"><h1>Wallet</h1><p>Connect a Solana wallet to see your holdings and sign trades. Floor never sees your keys.</p></section>
   <section class="card wcard">
     <dl class="wl">
       <div><dt>Status</dt><dd id="wlStatus">Not connected</dd></div>
@@ -344,6 +344,18 @@
       <div><dt>USDC balance</dt><dd id="wlBal">—</dd></div>
     </dl>
     <button class="btn dark" id="wlConnect" type="button">Connect wallet</button>
+  </section>
+  <section class="card portfolio" aria-labelledby="pfH">
+    <div class="pulseHead">
+      <div>
+        <h2 id="pfH">Portfolio <span class="live" id="pfState">idle</span></h2>
+        <p class="pfTotal"><span class="opt">Total value</span> <strong id="pfTotal">—</strong></p>
+      </div>
+      <button class="btn sm" id="pfRefresh" type="button">Refresh</button>
+    </div>
+    <div class="pfList" id="pfList" role="list"><p class="opt">Connect a wallet to see what you hold.</p></div>
+    <button class="linkbtn" id="pfSmall" type="button" hidden></button>
+    <p class="opt fine">Prices from Jupiter. Values are estimates; a token you can't sell at this price may be worth less.</p>
   </section>
 </div>
 </main>
@@ -354,6 +366,31 @@
 </footer>
 
 
+
+<div class="sheet" id="tokSheet" hidden>
+  <div class="card sheetBody" role="dialog" aria-modal="true" aria-labelledby="tsSym">
+    <div class="tsHead">
+      <div class="lnIc tsIc" id="tsIc"></div>
+      <div class="tsTitle"><h2 id="tsSym">Token</h2><span class="lnName" id="tsName"></span></div>
+      <button class="btn sm" id="tsClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <p class="tsPrice"><strong id="tsPrice"></strong> <span id="tsCh"></span></p>
+    <div class="tsMoves" id="tsMoves"></div>
+    <div class="seg sm tsRange" id="tsRange" role="tablist" aria-label="Chart range">
+      <button type="button" role="tab" data-rg="1D" aria-selected="true">1D</button>
+      <button type="button" role="tab" data-rg="7D" aria-selected="false">7D</button>
+      <button type="button" role="tab" data-rg="30D" aria-selected="false">30D</button>
+    </div>
+    <div class="tsChart" id="tsChart"></div>
+    <p class="opt fine">Chart: on-chain data provided by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a>. Token data from Jupiter.</p>
+    <dl class="tsStats" id="tsStats"></dl>
+    <h3 class="tsH">Safety checks</h3>
+    <ul class="tsSafe" id="tsSafe"></ul>
+    <div class="tsMintRow"><code id="tsMint"></code><button class="btn sm" id="tsCopy" type="button">Copy</button><a class="btn sm" id="tsSolscan" target="_blank" rel="noopener">Solscan</a></div>
+    <div class="tsActions"><button class="btn dark" id="tsBuy" type="button">Buy</button><button class="btn" id="tsSell" type="button">Sell</button></div>
+    <p class="opt fine">Not financial advice. Safety checks catch common traps, not all of them.</p>
+  </div>
+</div>
 
 <div class="modal" id="walletModal" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="wmTitle">
@@ -371,6 +408,8 @@
 <script type="module" src="js/swapui.js"></script>
 <script type="module" src="js/launches.js"></script>
 <script type="module" src="js/news.js"></script>
+<script type="module" src="js/portfolio.js"></script>
+<script type="module" src="js/token.js"></script>
 <div class="pop" id="tipPop" role="dialog" aria-modal="false" hidden><p id="tipText"></p><button type="button" class="btn" id="tipClose">Got it</button></div>
 </body>
 </html>
