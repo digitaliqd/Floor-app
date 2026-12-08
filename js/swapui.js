@@ -3,7 +3,12 @@ import { SOL, USDC, searchTokens, getOrder, signAndExecute, safety, toUnits, fro
 import { rpc } from './wallet.js';
 
 const $ = (id) => document.getElementById(id);
-const POPULAR = ['SOL', 'USDC', 'JUP', 'BONK', 'WIF', 'JTO', 'PYTH', 'RAY'];
+// Popular tokens by mint: SOL, USDC, JUP, BONK, WIF, JTO, PYTH, RAY. One request fetches them all
+// (Jupiter's token search takes a comma-separated list of mints; its keyless limit is small).
+const POPULAR = ['So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+  'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263',
+  'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm', 'jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL',
+  'HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3', '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R'];
 const st = { from: { ...USDC }, to: { ...SOL }, quote: null, wallet: {}, busy: false, bal: {}, picking: null };
 const meta = new Map([[SOL.mint, { ...SOL }], [USDC.mint, { ...USDC }]]);   // mint -> full token record
 
@@ -43,12 +48,11 @@ function drawTokens() {
 }
 async function refreshMeta() {
   // fill in icons, prices and audit data for the two chosen tokens
-  for (const side of ['from', 'to']) {
-    const t = st[side];
-    if (t.icon && t.price != null) continue;
+  const need = ['from', 'to'].filter((side) => !(st[side].icon && st[side].price != null));
+  if (need.length) {
     try {
-      const hit = (await searchTokens(t.mint)).find((x) => x.mint === t.mint);
-      if (hit) { meta.set(hit.mint, hit); if (st[side].mint === hit.mint) st[side] = hit; }
+      const hits = await searchTokens(need.map((side) => st[side].mint).join(','));
+      for (const hit of hits) { meta.set(hit.mint, hit); for (const side of need) if (st[side].mint === hit.mint) st[side] = hit; }
     } catch {}
   }
   drawTokens(); drawUsd();
@@ -160,11 +164,13 @@ async function drawList(q) {
   if (!q) {
     if (!popular) {
       box.innerHTML = '<p class="opt">Loading popular tokens…</p>';
-      popularLoad = popularLoad || Promise.all(POPULAR.map((sym) => searchTokens(sym)
-        .then((r) => r.find((t) => t.symbol.toUpperCase() === sym && t.verified) || r[0]).catch(() => null)))
-        .then((hits) => { popular = hits.filter(Boolean); popular.forEach((t) => meta.set(t.mint, t)); });
+
+      popularLoad = popularLoad || searchTokens(POPULAR.join(','))
+        .then((hits) => { popular = POPULAR.map((m) => hits.find((t) => t.mint === m)).filter(Boolean); popular.forEach((t) => meta.set(t.mint, t)); })
+        .catch(() => { popularLoad = null; popular = null; });
       await popularLoad;
       if (my !== listSeq) return;
+      if (!popular) { box.innerHTML = '<p class="opt">Could not load popular tokens. Search by name or address.</p>'; return; }
     }
     box.innerHTML = '<p class="opt">Popular</p>' + popular.map(rowHtml).join('');
     return;
@@ -176,9 +182,9 @@ async function drawList(q) {
     if (my !== listSeq) return;
     list.forEach((t) => meta.set(t.mint, t));
     box.innerHTML = list.length ? list.map(rowHtml).join('') : '<p class="opt">No tokens found. Check the spelling, or paste the token address.</p>';
-  } catch (e) { if (e.name !== 'AbortError') box.innerHTML = '<p class="opt">Search failed. Try again.</p>'; }
+  } catch (e) { if (e.name !== 'AbortError' && my === listSeq) box.innerHTML = '<p class="opt">' + (/429/.test(e.message) ? 'Too many searches at once. Wait a moment and type again.' : 'Search failed. Try again.') + '</p>'; }
 }
-$('tokQ').addEventListener('input', () => { clearTimeout(sTimer); const q = $('tokQ').value.trim(); sTimer = setTimeout(() => drawList(q), q ? 400 : 0); });
+$('tokQ').addEventListener('input', () => { clearTimeout(sTimer); const q = $('tokQ').value.trim(); sTimer = setTimeout(() => drawList(q), q ? 600 : 0); });
 $('tokList').addEventListener('click', (e) => {
   const b = e.target.closest('.tokRow'); if (!b) return;
   const t = meta.get(b.dataset.mint); if (!t) return;
