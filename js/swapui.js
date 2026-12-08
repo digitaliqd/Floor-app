@@ -154,17 +154,17 @@ function rowHtml(t) {
   const risk = bad ? '<span class="rk bad">High risk</span>' : warn ? '<span class="rk warn">Check risks</span>' : '';
   return `<button type="button" class="tokRow" role="option" data-mint="${esc(t.mint)}">${img}<span class="tn"><b>${esc(t.symbol)} ${badge}</b><small>${esc(t.name)}</small></span><span class="tm">${t.mcap ? 'MC ' + esc(usd(t.mcap).replace('≈ ', '')) : ''}${risk}</span></button>`;
 }
-let sTimer = null, sCtl = null, popular = null;
+let sTimer = null, sCtl = null, popular = null, popularLoad = null, listSeq = 0;
 async function drawList(q) {
-  const box = $('tokList');
+  const box = $('tokList'); const my = ++listSeq;   // only the latest request may draw
   if (!q) {
     if (!popular) {
       box.innerHTML = '<p class="opt">Loading popular tokens…</p>';
-      const found = [];
-      for (const sym of POPULAR) {
-        try { const r = await searchTokens(sym); const hit = r.find((t) => t.symbol.toUpperCase() === sym && t.verified) || r[0]; if (hit) { found.push(hit); meta.set(hit.mint, hit); } } catch {}
-      }
-      popular = found;
+      popularLoad = popularLoad || Promise.all(POPULAR.map((sym) => searchTokens(sym)
+        .then((r) => r.find((t) => t.symbol.toUpperCase() === sym && t.verified) || r[0]).catch(() => null)))
+        .then((hits) => { popular = hits.filter(Boolean); popular.forEach((t) => meta.set(t.mint, t)); });
+      await popularLoad;
+      if (my !== listSeq) return;
     }
     box.innerHTML = '<p class="opt">Popular</p>' + popular.map(rowHtml).join('');
     return;
@@ -173,6 +173,7 @@ async function drawList(q) {
   box.innerHTML = '<p class="opt">Searching…</p>';
   try {
     const list = (await searchTokens(q, { signal: sCtl.signal })).slice(0, 20);
+    if (my !== listSeq) return;
     list.forEach((t) => meta.set(t.mint, t));
     box.innerHTML = list.length ? list.map(rowHtml).join('') : '<p class="opt">No tokens found. Check the spelling, or paste the token address.</p>';
   } catch (e) { if (e.name !== 'AbortError') box.innerHTML = '<p class="opt">Search failed. Try again.</p>'; }
