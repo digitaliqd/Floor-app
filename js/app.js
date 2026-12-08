@@ -1,6 +1,7 @@
 import { sizeTrade, leverageTable, growthLadder, pyramid } from './risk.js';
 import { listMarkets, markPrice, traderState, watchMarket, isNoTraderError, hasTraderAccount } from './phoenix.js';
-import { providers, connect, disconnect, usdcBalance, short } from './wallet.js';
+import { providers, connect, disconnect, usdcBalance, short, initWallets } from './wallet.js';
+initWallets();
 import { previewOrder, signAndSend } from './order.js';
 import { watchPulse, rank, VIEWS, fundingSide } from './pulse.js';
 import { fetchTrending } from './trending.js';
