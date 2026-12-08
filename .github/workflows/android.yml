@@ -40,7 +40,10 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - uses: android-actions/setup-android@v3
+      - name: Check the Android SDK (preinstalled on GitHub's Ubuntu runners)
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platforms" | tail -3
       - name: Restore the signing key
         run: |
           mkdir -p "$RUNNER_TEMP/key"
