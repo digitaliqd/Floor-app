@@ -276,7 +276,7 @@
 </div>
 
 <div class="tab" id="tab-markets" data-tab="markets" hidden>
-  <section class="intro"><h1>Markets</h1><p>What's moving on Phoenix right now, plus CoinGecko's trending coins. Tap a market to size a trade on it.</p></section>
+  <section class="intro"><h1>Markets</h1><p>What's moving on Phoenix right now, new Pump.fun launches, and trending Solana tokens. Tap a market to size a trade, or Buy a token to open a swap.</p></section>
   <section class="card pulse" id="pulse" aria-labelledby="pulseH">
     <div class="pulseHead">
       <div>
@@ -294,6 +294,21 @@
     </div>
     <div class="pulseList" id="pulseList" role="list"><p class="opt">Loading live Phoenix markets…</p></div>
     <p class="opt fine">Phoenix tabs are live from Phoenix's public feed (crypto markets only); Trending is from CoinGecko. Tap a market to size a trade on it. A list of what is moving is not a reason to trade it: data, not advice.</p>
+
+  <section class="card launches" id="launches" aria-labelledby="lnH">
+    <div class="pulseHead">
+      <div>
+        <h2 id="lnH">Solana tokens <span class="live" id="lnState">idle</span></h2>
+        <p class="opt" id="lnHint">Newest coins launched on Pump.fun.</p>
+      </div>
+      <div class="seg sm" role="tablist" aria-label="Token list">
+        <button type="button" role="tab" data-ln="new" aria-selected="true">New launches</button>
+        <button type="button" role="tab" data-ln="trend" aria-selected="false">Trending 1h</button>
+      </div>
+    </div>
+    <label class="check sm lnSafe"><input id="lnSafeOnly" type="checkbox"> Hide tokens with red flags</label>
+    <div class="lnList" id="lnList" role="list"><p class="opt">Open this tab to load tokens…</p></div>
+    <p class="opt fine"><strong>High risk.</strong> Most new launches lose most of their value, and some are scams. Safety checks catch common traps, not all of them. Only buy what you can afford to lose. Data from Jupiter; Floor does not endorse any token.</p>
   </section>
 </div>
 
@@ -340,6 +355,7 @@
 <script type="module" src="js/app.js"></script>
 <script type="module" src="js/shell.js"></script>
 <script type="module" src="js/swapui.js"></script>
+<script type="module" src="js/launches.js"></script>
 <div class="pop" id="tipPop" role="dialog" aria-modal="false" hidden><p id="tipText"></p><button type="button" class="btn" id="tipClose">Got it</button></div>
 </body>
 </html>

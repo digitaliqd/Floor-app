@@ -20,12 +20,15 @@ export function normToken(t) {
     decimals: Number.isInteger(t.decimals) ? t.decimals : null,
     price: num(t.usdPrice), mcap: num(t.mcap), liquidity: num(t.liquidity), holders: num(t.holderCount),
     change24h: num(t.stats24h && t.stats24h.priceChange),
+    change1h: num(t.stats1h && t.stats1h.priceChange),
+    vol1h: t.stats1h ? (num(t.stats1h.buyVolume) || 0) + (num(t.stats1h.sellVolume) || 0) : null,
     verified: !!t.isVerified, organic: t.organicScoreLabel ? String(t.organicScoreLabel) : null,
     mintOff: a.mintAuthorityDisabled === true ? true : a.mintAuthorityDisabled === false ? false : null,
     freezeOff: a.freezeAuthorityDisabled === true ? true : a.freezeAuthorityDisabled === false ? false : null,
     topHolders: num(a.topHoldersPercentage),
     createdAt: t.createdAt ? Date.parse(t.createdAt) || null : null,
     launchpad: t.launchpad ? String(t.launchpad) : null,
+    graduated: !!(t.graduatedPool || t.graduatedAt),
   };
 }
 
