@@ -5,7 +5,11 @@ const FEEDS = [
   { id: 'coindesk', name: 'CoinDesk', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/' },
   { id: 'cointelegraph', name: 'Cointelegraph', url: 'https://cointelegraph.com/rss' },
   { id: 'btcmag', name: 'Bitcoin Magazine', url: 'https://bitcoinmagazine.com/.rss/full/' },
-  { id: 'solana', name: 'Solana', url: 'https://solana.com/news/rss.xml', alt: 'https://solana.com/news/sitemap-news.xml' },
+];
+// Feeds that allow browsers to read them (CORS) are read by the app itself, not the relay.
+// solana.com refuses requests from Cloudflare (429) but serves browsers fine.
+const DIRECT_FEEDS = [
+  { id: 'solana', name: 'Solana', url: 'https://solana.com/news/rss.xml' },
 ];
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };

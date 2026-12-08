@@ -1,6 +1,7 @@
 // News tab: headlines from the Floor news relay (news-relay/worker.js). Headline, source and time only;
 // each opens the publisher's page. The last feed is kept on the device so the tab opens instantly.
 import { CONFIG } from './config.js';
+import { DIRECT_FEEDS, parseFeed, merge } from '../news-relay/feeds.js';
 
 export const SOURCES = { coindesk: 'CoinDesk', cointelegraph: 'Cointelegraph', btcmag: 'Bitcoin Magazine', solana: 'Solana' };
 const KEY = 'floor.news.v1';
@@ -53,9 +54,21 @@ if (typeof document !== 'undefined' && document.getElementById('nwList')) {
     if (!CONFIG.newsUrl || busy || Date.now() - at < REFRESH_MS) { draw(); return; }
     busy = true; state.textContent = 'loading'; state.className = 'live';
     try {
-      const r = await fetch(CONFIG.newsUrl);
-      if (!r.ok) throw new Error(String(r.status));
-      data = await r.json(); at = Date.now();
+      const [relay, ...direct] = await Promise.allSettled([
+        fetch(CONFIG.newsUrl).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }),
+        ...DIRECT_FEEDS.map((f) => fetch(f.url).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
+          .then((xml) => ({ source: f.id, items: parseFeed(xml).slice(0, 30) }))),
+      ]);
+      const directOk = direct.filter((d) => d.status === 'fulfilled').map((d) => d.value);
+      if (relay.status === 'rejected' && !directOk.length) throw relay.reason;
+      const base = relay.status === 'fulfilled' ? relay.value : { items: [], sources: [] };
+      const relayItems = (base.items || []).filter((it) => !DIRECT_FEEDS.some((f) => f.id === it.source));
+      const byId = new Map(relayItems.map((it) => [it.link, it]));
+      const items = merge([{ source: null, items: [] }, ...directOk], 120).concat([...byId.values()])
+        .sort((a, b) => (b.published || 0) - (a.published || 0));
+      const sources = (base.sources || []).filter((s) => !DIRECT_FEEDS.some((f) => f.id === s.id))
+        .concat(DIRECT_FEEDS.map((f, i) => ({ id: f.id, name: f.name, ok: direct[i].status === 'fulfilled', count: direct[i].status === 'fulfilled' ? direct[i].value.items.length : 0 })));
+      data = { updated: Date.now(), sources, items }; at = Date.now();
       try { localStorage.setItem(KEY, JSON.stringify({ data })); } catch {}
       state.textContent = 'live'; state.className = 'live on';
     } catch {
