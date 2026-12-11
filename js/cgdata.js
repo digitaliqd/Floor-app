@@ -36,10 +36,10 @@ export async function coinId(symbol, opts) {
   return hits[0] ? hits[0].id : null;
 }
 
-/** Candles for a coin: hourly over 7 days with the key, 30-minute over 2 days on the public API. */
+/** Candles for a coin: hourly over 7 days with the key, 30-minute over 1 day on the public API (days must be 1, 7, 14, 30...). */
 export async function coinCandles(id, opts) {
   if (hasKey()) return { rows: await get(`/coins/${id}/ohlc?vs_currency=usd&days=7&interval=hourly`, 300e3, opts), perDay: 24, label: '1-hour candles, 7 days' };
-  return { rows: await get(`/coins/${id}/ohlc?vs_currency=usd&days=2`, 300e3, opts), perDay: 48, label: '30-minute candles, 2 days' };
+  return { rows: await get(`/coins/${id}/ohlc?vs_currency=usd&days=1`, 300e3, opts), perDay: 48, label: '30-minute candles, 1 day' };
 }
 export const derivatives = (opts) => get('/derivatives', 120e3, opts);
 
