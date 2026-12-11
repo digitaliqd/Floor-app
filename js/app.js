@@ -2,7 +2,7 @@ import { sizeTrade, leverageTable, growthLadder, pyramid } from './risk.js';
 import { listMarkets, markPrice, traderState, watchMarket, isNoTraderError, hasTraderAccount } from './phoenix.js';
 import { providers, connect, disconnect, usdcBalance, short, initWallets } from './wallet.js';
 initWallets();
-import { previewOrder, signAndSend } from './order.js';
+import { previewOrder, signAndSend, flightActive, flightFeeRate } from './order.js';
 import { watchPulse, rank, VIEWS, fundingSide } from './pulse.js';
 import { fetchTrending } from './trending.js';
 import { CONFIG } from './config.js';
@@ -42,7 +42,7 @@ function engineInput(over = {}) {
     long: S.side === 'long', leverage: num(S.lev) || 1, buffer: num(S.buf) || 2, feesInRisk: !!S.feeRisk,
     marginMode: S.mode === 'cross' ? 'cross' : 'isolated',
     model: ph ? 'phoenix' : 'generic',
-    fee: ph ? market.takerFee ?? 0.00035 : (num(S.fee) || 0) / 100,
+    fee: ph ? (market.takerFee ?? 0.00035) + flightFeeRate() : (num(S.fee) || 0) / 100,
     tiers: ph ? market.tiers : null, mFactor: ph ? market.mFactor ?? 0.5 : null,
     mRate: (num(S.mmr) || 0) / 100, maxLeverage: num(S.maxlev) || 125,
     fundingRate: (num(S.fr) || 0) / 100, fundingHours: ph ? market.fundingHours : num(S.fint) || 8, holdHours: num(S.hold) || 0,
@@ -65,7 +65,7 @@ function fill() {
   $('marketRow').hidden = !ph; $('ticket').hidden = !ph;
   for (const k of ['fee', 'mmr', 'maxlev', 'fint']) $(k).disabled = ph && !!market;
   if (ph && market) {
-    $('fee').value = +(market.takerFee * 100).toFixed(4);
+    $('fee').value = +((market.takerFee + flightFeeRate()) * 100).toFixed(4);
     $('mmr').value = +((market.mFactor ?? 0.5) * 100).toFixed(2);
     $('maxlev').value = market.maxLeverage ?? '';
     $('fint').value = market.fundingHours;
@@ -262,7 +262,7 @@ async function selectMarket(symbol, resetLevels) {
   if (stopWatch) { stopWatch(); stopWatch = null; }
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   if (!market) { fill(); render(); return; }
-  $('marketNote').textContent = `${market.base}: taker ${(market.takerFee * 100).toFixed(3)}%, maintenance ${((market.mFactor ?? 0.5) * 100).toFixed(0)}% of initial margin, funding every ${market.fundingHours}h${market.isolatedOnly ? ', isolated only' : ''}.`;
+  $('marketNote').textContent = `${market.base}: taker ${(market.takerFee * 100).toFixed(3)}%${flightActive() ? ` + Floor fee ${(flightFeeRate() * 100).toFixed(3)}%` : ''}, maintenance ${((market.mFactor ?? 0.5) * 100).toFixed(0)}% of initial margin, funding every ${market.fundingHours}h${market.isolatedOnly ? ', isolated only' : ''}.`;
   try {
     const p = await markPrice(symbol);
     if (p) applyPrice(p, resetLevels);
@@ -334,6 +334,7 @@ function updateTicket(r) {
   kvItem(box, px(r.stop), 'stop, attached');
   kvItem(box, r.target && !r.targetWrong ? px(r.target) : 'none', 'target, attached');
   kvItem(box, px(r.liq), 'liquidation, this page');
+  if (flightActive()) kvItem(box, `${(flightFeeRate() * 100).toFixed(3)}% ≈ ${usd(r.notional * flightFeeRate())}`, 'Floor fee, added to Phoenix fees and counted in your risk');
   if (preview) kvItem(box, preview.liq != null ? px(preview.liq) : 'not given', 'liquidation, Phoenix estimate', preview.liq != null ? 'good' : '');
   const blockers = r.wrongSide || r.targetWrong || r.oversized || r.liqDist <= r.stopDist;
   if (!wallet.pk) { neutral('Connect a wallet'); return; }

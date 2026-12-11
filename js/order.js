@@ -1,8 +1,30 @@
 // Turn a sized trade into a Phoenix isolated market order with a stop and a target attached,
 // let the user's own wallet sign it, and send it. Nothing is signed or sent without the user.
 import { buildIsolatedMarketOrder } from './phoenix.js';
+import { CONFIG } from './config.js';
 
-// web3.js is loaded only when an order is actually signed.
+export const PHOENIX_PROGRAM = 'EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih';
+const flightCfg = (cfg = CONFIG) => (cfg && cfg.flight) || {};
+/** Is the Floor builder fee switched on? */
+export const flightActive = (cfg = CONFIG) => !!(flightCfg(cfg).builderAuthority && flightCfg(cfg).feeBps > 0);
+/** Floor's builder fee as a fraction of notional (0.0005 = 5 bps), or 0 when off. */
+export const flightFeeRate = (cfg = CONFIG) => (flightActive(cfg) ? flightCfg(cfg).feeBps / 1e4 : 0);
+/** Request fields that route a Phoenix order through Flight, paying the builder fee. */
+export async function flightFields(cfg = CONFIG, web3Url = WEB3) {
+  if (!flightActive(cfg)) return {};
+  const f = flightCfg(cfg);
+  let collector = f.feeCollectorTrader;
+  if (!collector) {
+    const web3 = await import(web3Url);
+    const [pda] = web3.PublicKey.findProgramAddressSync([
+      new TextEncoder().encode('trader'), new web3.PublicKey(f.builderAuthority).toBytes(),
+      Uint8Array.of(f.pdaIndex || 0), Uint8Array.of(f.subaccountIndex || 0)], new web3.PublicKey(PHOENIX_PROGRAM));
+    collector = pda.toBase58();
+  }
+  return { flightBuilderAuthority: f.builderAuthority, flightFeeCollectorTrader: collector };
+}
+
+// web3.js is loaded only when an order is actually built or signed.
 const WEB3 = 'https://esm.sh/@solana/web3.js@1.98.0';
 
 /** The request body Phoenix's order builder expects. Field names follow the public OpenAPI spec. */
@@ -38,7 +60,7 @@ export function orderRequest({ authority, market, trade, slippage = 0.005 }) {
 
 /** Ask Phoenix to build the order; returns its liquidation estimate and the instructions. */
 export async function previewOrder(args) {
-  const req = orderRequest(args);
+  const req = { ...orderRequest(args), ...(await flightFields()) };
   const res = await buildIsolatedMarketOrder(req);
   return { request: req, liq: res && res.estimatedLiquidationPriceUsd != null ? Number(res.estimatedLiquidationPriceUsd) : null,
     instructions: (res && res.instructions) || [] };
