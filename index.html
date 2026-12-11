@@ -362,10 +362,25 @@
 
 <footer class="foot wrap">
   <span>Floor by DIGITALIQD. Market data: Phoenix public API and CoinGecko. Built on Solana. Not financial advice.</span>
-  <span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span>
+  <span><button class="linkbtn" id="tourOpen" type="button">Quick tour</button> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span>
 </footer>
 
 
+
+<div class="modal tour" id="tour" hidden>
+  <div class="card tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourBody">
+    <div class="tourTop"><span class="opt" id="tourStep"></span><button class="linkbtn" id="tourSkip" type="button">Skip</button></div>
+    <h2 id="tourTitle"></h2>
+    <p id="tourBody"></p>
+    <p class="tourTip" id="tourTip"></p>
+    <div class="tourDots" id="tourDots" aria-hidden="true"></div>
+    <div class="tourBtns">
+      <button class="btn" id="tourBack" type="button">Back</button>
+      <button class="btn" id="tourAct" type="button" hidden></button>
+      <button class="btn dark" id="tourNext" type="button">Next</button>
+    </div>
+  </div>
+</div>
 
 <div class="sheet" id="tokSheet" hidden>
   <div class="card sheetBody" role="dialog" aria-modal="true" aria-labelledby="tsSym">
@@ -410,6 +425,7 @@
 <script type="module" src="js/news.js"></script>
 <script type="module" src="js/portfolio.js"></script>
 <script type="module" src="js/token.js"></script>
+<script type="module" src="js/tour.js"></script>
 <div class="pop" id="tipPop" role="dialog" aria-modal="false" hidden><p id="tipText"></p><button type="button" class="btn" id="tipClose">Got it</button></div>
 </body>
 </html>

@@ -322,3 +322,16 @@ body.sheetOpen{overflow:hidden}
 .tsMintRow code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--mute)}
 .tsActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lnMain.pfMain{text-align:left}
+
+/* Beginner walkthrough */
+.tour{z-index:70}
+.tourCard{width:min(440px,100%)}
+.tourCard h2{margin:6px 0 8px;font-size:21px}
+.tourCard p{line-height:1.5;margin:0 0 10px}
+.tourTop{display:flex;justify-content:space-between;align-items:center}
+.tourTop .linkbtn{margin:0}
+.tourTip{padding:10px 12px;border-left:3px solid var(--org);background:var(--bg);border-radius:6px;font-size:14.5px}
+.tourDots{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.tourDot{width:8px;height:8px;border-radius:50%;background:var(--line)}.tourDot.on{background:var(--org)}
+.tourBtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.foot .linkbtn{margin:0;font-size:inherit}
