@@ -335,3 +335,22 @@ body.sheetOpen{overflow:hidden}
 .tourDot{width:8px;height:8px;border-radius:50%;background:var(--line)}.tourDot.on{background:var(--org)}
 .tourBtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .foot .linkbtn{margin:0;font-size:inherit}
+
+/* Community */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cmCompose{display:grid;gap:8px;margin-top:10px}
+.cmCompose textarea{width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;resize:vertical}
+.cmRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cmTickIn{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);min-height:44px;flex:1 1 160px}
+.cmTickIn input{border:0;background:transparent;color:inherit;font:inherit;width:100%;outline:none;min-height:40px}
+.cmTickIn:focus-within{outline:2px solid var(--org);outline-offset:1px}
+.cmRow .opt{margin-left:auto}
+#cmAgreeRow{white-space:normal}
+.cmNote{min-height:1.2em;font-size:14px;margin:8px 0 0;color:var(--mute)}.cmNote.bad{color:var(--org)}
+.cmFeed{list-style:none;margin:8px 0 0;padding:0}
+.cmPost{padding:12px 0;border-top:1px solid var(--line)}.cmPost:first-child{border-top:0}
+.cmMeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px}
+.cmTick{font-family:"Geist Mono",ui-monospace,monospace;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:999px}
+.cmBody{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+.cmActs{display:flex;gap:14px}.cmActs .linkbtn{margin:0;font-size:13px}.cmActs .danger{color:var(--org)}
+.cmRules{margin-top:14px;font-size:14px}.cmRules summary{cursor:pointer;font-weight:600}.cmRules ul{margin:8px 0 0;padding-left:18px;line-height:1.5}

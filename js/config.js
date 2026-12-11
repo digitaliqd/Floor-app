@@ -11,5 +11,7 @@ export const CONFIG = {
   // feeBps must equal the fee registered for that builder wallet: Floor shows it on the order ticket
   // and counts it in position sizing so a stop-out still loses no more than the chosen risk.
   flight: { builderAuthority: '93F7HqH8wEifj1UJaS4LFeSHVLcDvivdC9V4LeT2XkLn', feeBps: 3, pdaIndex: 0, subaccountIndex: 0, feeCollectorTrader: '9N5UckL1rv9HvPhJzDYPDpJCRifhsDcnfZMDp4saQs1B' },
+  // Community API (community/worker.js on Cloudflare with a D1 database). Empty = tab shows "being set up".
+  communityUrl: '',
   newsUrl: 'https://floor-news.digitaliqdd.workers.dev/news',
 };

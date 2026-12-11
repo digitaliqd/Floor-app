@@ -23,6 +23,13 @@ export function fromStandard(w) {
       return { publicKey: { toString: () => account.address } };
     },
     async disconnect() { const d = w.features['standard:disconnect']; if (d) await d.disconnect(); account = null; },
+    async signMessage(bytes) {
+      if (!account) throw new Error('Connect the wallet first.');
+      const f = w.features['solana:signMessage'];
+      if (!f) throw new Error('This wallet cannot sign messages.');
+      const [out] = await f.signMessage({ account, message: bytes });
+      return { signature: out.signature };
+    },
     async signTransaction(tx) {
       if (!account) throw new Error('Connect the wallet first.');
       const [out] = await w.features['solana:signTransaction'].signTransaction({ account, chain: CHAIN, transaction: tx.serialize() });
@@ -53,6 +60,16 @@ export async function initWallets() {
     const refresh = () => { standardWallets = api.get().filter(usableStandard); };
     refresh(); api.on('register', refresh); api.on('unregister', refresh);
   } catch (e) { console.warn('Wallet Standard unavailable:', e && e.message); }
+}
+
+/** Ask a wallet (injected or standard) to sign a UTF-8 message; returns the 64-byte signature. */
+export async function signText(provider, text) {
+  if (!provider || typeof provider.signMessage !== 'function') throw new Error('This wallet cannot sign messages.');
+  const r = await provider.signMessage(new TextEncoder().encode(text), 'utf8');
+  const sig = r && (r.signature || r);
+  const bytes = sig instanceof Uint8Array ? sig : Array.isArray(sig) ? Uint8Array.from(sig) : sig && sig.data ? Uint8Array.from(sig.data) : null;
+  if (!bytes || bytes.length !== 64) throw new Error('The wallet returned an unexpected signature.');
+  return bytes;
 }
 
 export function providers() {

@@ -331,8 +331,39 @@
 </div>
 
 <div class="tab" id="tab-community" data-tab="community" hidden>
-  <section class="intro"><h1>Community</h1><p>Talk markets with other traders.</p></section>
-  <section class="card soon"><h2>Coming soon</h2><p>Chat rooms and shared trade ideas, with sign-in by wallet. No email, no password.</p></section>
+  <section class="intro"><h1>Community</h1><p>Share trade ideas and talk markets with other traders. Sign in with your wallet: no email, no password.</p></section>
+  <section class="card community" aria-labelledby="cmH">
+    <div class="pulseHead">
+      <div>
+        <h2 id="cmH">Trade ideas <span class="live" id="cmState">idle</span></h2>
+        <p class="opt" id="cmWho"></p>
+      </div>
+      <button class="btn dark" id="cmSignIn" type="button">Sign in to post</button>
+    </div>
+    <div class="cmCompose" id="cmCompose" hidden>
+      <label class="sr" for="cmText">Your post</label>
+      <textarea id="cmText" rows="3" maxlength="400" placeholder="What are you watching? e.g. SOL holding 135, long with a stop at 131"></textarea>
+      <div class="cmRow">
+        <label class="cmTickIn"><span class="opt">$</span><input id="cmTicker" type="text" maxlength="11" placeholder="Ticker (optional)" autocomplete="off" autocapitalize="characters"></label>
+        <span id="cmCount" class="opt">0/280</span>
+        <button class="btn dark" id="cmPost" type="button">Post</button>
+      </div>
+      <label class="check sm" id="cmAgreeRow"><input id="cmAgree" type="checkbox"> I agree to the <a href="#cmRulesBox">community rules</a> and Floor's <a href="terms.html">Terms</a>.</label>
+    </div>
+    <p class="cmNote" id="cmNote" role="status" aria-live="polite"></p>
+    <div id="cmAdmin" hidden><button class="linkbtn" id="cmShowReported" type="button">Show reported posts</button><ul class="cmFeed" id="cmReported" hidden></ul></div>
+    <ul class="cmFeed" id="cmFeed"><li class="opt">Open this tab to load posts…</li></ul>
+    <details class="cmRules" id="cmRulesBox">
+      <summary>Community rules</summary>
+      <ul>
+        <li>Be respectful. No harassment, hate or threats.</li>
+        <li>No links, wallet or contract addresses. Mention tickers like $SOL instead. This keeps scam links out.</li>
+        <li>No spam, paid shilling, pump groups or impersonation.</li>
+        <li>No promises of profit. Ideas are opinions, not financial advice.</li>
+        <li>Posts with several reports are hidden for review, and rule breakers can be blocked.</li>
+      </ul>
+    </details>
+  </section>
 </div>
 
 <div class="tab" id="tab-wallet" data-tab="wallet" hidden>
@@ -426,6 +457,7 @@
 <script type="module" src="js/portfolio.js"></script>
 <script type="module" src="js/token.js"></script>
 <script type="module" src="js/tour.js"></script>
+<script type="module" src="js/community.js"></script>
 <div class="pop" id="tipPop" role="dialog" aria-modal="false" hidden><p id="tipText"></p><button type="button" class="btn" id="tipClose">Got it</button></div>
 </body>
 </html>
