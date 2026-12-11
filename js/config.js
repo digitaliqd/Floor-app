@@ -13,5 +13,7 @@ export const CONFIG = {
   flight: { builderAuthority: '93F7HqH8wEifj1UJaS4LFeSHVLcDvivdC9V4LeT2XkLn', feeBps: 3, pdaIndex: 0, subaccountIndex: 0, feeCollectorTrader: '9N5UckL1rv9HvPhJzDYPDpJCRifhsDcnfZMDp4saQs1B' },
   // Community API (community/worker.js on Cloudflare with a D1 database). Empty = tab shows "being set up".
   communityUrl: 'https://floor-community.digitaliqdd.workers.dev',
+  // CoinGecko API proxy (cg-proxy/worker.js on Cloudflare; holds the API key). Empty = CoinGecko's public endpoints.
+  cgProxy: '',
   newsUrl: 'https://floor-news.digitaliqdd.workers.dev/news',
 };

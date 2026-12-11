@@ -160,6 +160,29 @@
     </div>
   </div>
 
+  <section class="card riskCheck" id="rcPerp" aria-labelledby="rcPH">
+    <div class="pulseHead">
+      <div>
+        <h2 id="rcPH">Risk check <span class="live" id="rcPState">idle</span></h2>
+        <p class="opt" id="rcPSub">Pick a market to check it.</p>
+      </div>
+      <button class="btn sm" id="rcPRun" type="button">Refresh</button>
+    </div>
+    <div id="rcPVerdict"></div>
+    <h3 class="tsH">Volatility-based stops</h3>
+    <p class="opt" id="rcPAtr"></p>
+    <div class="rcStops" id="rcPStops"></div>
+    <p class="opt fine">Tap a stop to use it. Floor then sizes the position so hitting that stop loses only your chosen risk.</p>
+    <ul class="tsSafe" id="rcPItems"></ul>
+    <details class="rcFund" id="rcPFund" hidden>
+      <summary>Funding across venues</summary>
+      <table class="rcTable"><thead><tr><th>Venue</th><th class="num">Funding</th><th class="num">Open interest</th></tr></thead><tbody id="rcPFundRows"></tbody></table>
+      <p class="opt fine">Rates are per funding period as each venue reports them (8 hours on most venues, 1 hour on Hyperliquid). Positive: longs pay shorts.</p>
+    </details>
+    <p class="cmNote bad" id="rcPErr" role="status"></p>
+    <p class="opt fine">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · <span id="rcPSrc"></span>. Not financial advice.</p>
+  </section>
+
   <section class="card ticket" id="ticket">
     <div class="tickHead">
       <div>
@@ -262,6 +285,17 @@
         <h2 id="swSafeH">Safety check</h2>
         <ul class="safe" id="swSafe"></ul>
         <p class="note">Signals from Jupiter's token data. They help spot common traps; they do not make a token safe. New tokens can go to zero.</p>
+        <div class="rcSwap" id="rcSwap">
+          <div class="pulseHead">
+            <h2>Risk check: <span id="rcSTok"></span> <span class="live" id="rcSState">idle</span></h2>
+            <button class="btn sm" id="rcSRun" type="button">Refresh</button>
+          </div>
+          <div id="rcSVerdict"></div>
+          <ul class="tsSafe" id="rcSItems"></ul>
+          <p class="opt fine" id="rcSPool"></p>
+          <p class="cmNote bad" id="rcSErr" role="status"></p>
+          <p class="opt fine">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · <span id="rcSSrc"></span>. Not financial advice.</p>
+        </div>
       </section>
     </div>
   </div>
@@ -457,6 +491,7 @@
 <script type="module" src="js/portfolio.js"></script>
 <script type="module" src="js/token.js"></script>
 <script type="module" src="js/tour.js"></script>
+<script type="module" src="js/riskcheck.js"></script>
 <script type="module" src="js/community.js"></script>
 <div class="pop" id="tipPop" role="dialog" aria-modal="false" hidden><p id="tipText"></p><button type="button" class="btn" id="tipClose">Got it</button></div>
 </body>

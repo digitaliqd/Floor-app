@@ -33,6 +33,7 @@ function tokBtnHtml(t) {
   return `${img}<span>${esc(t.symbol)}</span><span class="car">&#9662;</span>`;
 }
 function drawTokens() {
+  window.dispatchEvent(new CustomEvent('floor:swappair', { detail: { from: st.from, to: st.to } }));
   $('swFromBtn').innerHTML = tokBtnHtml(st.from);
   $('swToBtn').innerHTML = tokBtnHtml(st.to);
   const b = st.bal[st.from.mint];
@@ -96,6 +97,7 @@ async function runQuote() {
     const imp = Math.abs(Number(q.priceImpactPct || 0)) * 100;
     $('swImpact').textContent = imp < 0.01 ? '< 0.01%' : imp.toFixed(2) + '%';
     $('swImpact').className = imp > 3 ? 'bad' : imp > 1 ? 'warn' : '';
+    window.dispatchEvent(new CustomEvent('floor:swapquote', { detail: { from: st.from, to: st.to, usd: q.outUsdValue != null ? Number(q.outUsdValue) : null, impactPct: imp } }));
     $('swFee').textContent = q.feeBps != null ? (q.feeBps / 100).toFixed(2) + '%' : '—';
     $('swRoute').textContent = q.router === 'metis' ? 'Jupiter router' : q.router ? String(q.router) : 'Jupiter';
     $('swQuote').hidden = false;

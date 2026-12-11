@@ -103,6 +103,9 @@ function render() {
   save();
   const i = engineInput();
   const r = sizeTrade(i);
+  window.dispatchEvent(new CustomEvent('floor:perp', { detail: {
+    venue: S.venue, base: baseName(), side: S.side, entry: num(S.entry), stop: num(S.stop),
+    riskUsd: r ? r.riskUsd : null, notional: r ? r.notional : null } }));
   $('resultEmpty').hidden = !!r; $('result').hidden = !r;
   // leverage slider follows the venue's ceiling
   const cap = r ? Math.max(1, Math.floor(r.venueMax || 1)) : (market && S.venue === 'phoenix' ? market.maxLeverage : num(S.maxlev) || 125);
@@ -410,6 +413,11 @@ function flipSide(side) {
   if (E) { for (const k of ['stop', 'tp', 'p2']) { const v = num(S[k]); if (v) S[k] = roundPx(2 * E - v); } }
   preview = null; fill(); render();
 }
+// Risk Check can set the stop (e.g. a volatility-based stop); sizing then recomputes from the user's risk.
+window.addEventListener('floor:setstop', (e) => {
+  const p = e.detail && Number(e.detail.price); if (!(p > 0)) return;
+  S.stop = roundPx(p); $('stop').value = S.stop; render();
+});
 $('venuePhoenix').addEventListener('click', () => { S.venue = 'phoenix'; fill(); render(); if (!markets.length) loadMarkets(); });
 $('venueOther').addEventListener('click', () => { S.venue = 'other'; S.follow = false; S.asset = ''; fill(); render(); });
 document.querySelectorAll('[data-risk]').forEach((b) => b.addEventListener('click', () => { S.risk = Number(b.dataset.risk); fill(); render(); }));
