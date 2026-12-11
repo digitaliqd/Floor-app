@@ -1,51 +1,97 @@
 # Floor
 
-The all-in-one Solana trading app: size and place trades, follow the markets and the news, and talk with other traders. Built as a web app (PWA) and packaged for the Solana dApp Store.
+**Know your risk before you trade.** Floor is a Solana trading app for new and experienced traders: it sizes perpetual-futures trades from the risk you choose, checks a market's volatility and a token's safety with CoinGecko data before you commit, and places the trade from your own wallet.
 
-**Live:** https://floortrade.fun (also floor-app-sdkf.onrender.com)
+**Live app:** https://floortrade.fun
+**Long Tail track:** Trading & Financial Markets
 
-Private repository. Copyright (c) 2026 DIGITALIQD. All rights reserved, except the parts noted below.
+Copyright (c) 2026 DIGITALIQD. All rights reserved, except the Perp Sizer code noted below (MIT).
 
-## Status
+---
 
-| Phase | What | State |
+## The problem
+
+Most retail losses on perps are not bad calls, they are bad sizing: a stop placed inside normal price noise, or a position so large that one wick ends the account. And on the spot side, new Solana tokens can be impossible to sell, mintable without limit, or so thin that a small order moves the price by double digits.
+
+## What Floor does
+
+1. **Risk Check (new, CoinGecko-powered).** For the market you are trading, Floor pulls CoinGecko price candles and computes the Average True Range (Wilder, 14 periods) and realised daily volatility. It shows three stops 1×, 2× and 3× ATR from your entry. Tap one and Floor's sizer recomputes the position so that hitting that stop loses exactly the risk you set, fees included. It warns when your own stop sits inside one ATR (likely to be hit by noise) and shows perpetual funding for the same asset across venues from CoinGecko derivatives data.
+2. **Swap Risk Check.** When you swap into or out of a token, Floor reads CoinGecko onchain data for it: mint and freeze authority, honeypot flag, top-10 holder share, holder count and CoinGecko's trust score; the deepest pool's liquidity; a slippage estimate for your trade size; the last hour's buy/sell flow; and volatility from the pool's hourly candles. One plain-language verdict sits on top ("Higher risk", "Trade with care", "No red flags found"), and it never claims a token is safe.
+3. **Position sizer** (Perp Sizer engine): risk-based size, liquidation price with Phoenix's exact margin math, leverage tiers, fees and funding.
+4. **Execution on Solana:** perps on Phoenix and spot swaps through Jupiter, signed in your own wallet (browser wallets, or Mobile Wallet Adapter on Android/Seeker).
+5. Markets pulse, Pump.fun launches and trending tokens, a token sheet with chart, portfolio, news, and a wallet-signed community feed.
+
+## How CoinGecko API is used
+
+All CoinGecko calls go through `cg-proxy/`, a Cloudflare Worker that holds the API key (Analyst plan). The key is never in the app or this repo. Each screen that shows CoinGecko data says "Data by CoinGecko API".
+
+| Floor feature | CoinGecko endpoint | Used for |
 | --- | --- | --- |
-| 1 | App shell: Trade, Markets, News, Community and Wallet tabs; installable app | built |
-| 1b | Simple / Pro view, plain-English explainers, watchlist | built |
-| 2 | News feed (small server that collects headlines) | next |
-| 3 | Spot swaps through Jupiter | planned |
-| 4 | Community: wallet sign-in, chat rooms, shared trade ideas | planned |
-| 5 | Android package with `solana-mobile webshell`, dApp Store submission | planned |
+| Perps Risk Check | `GET /search` | ticker → coin id |
+| Perps Risk Check | `GET /coins/{id}/ohlc?interval=hourly&days=7` | ATR(14), realised volatility, ATR stops |
+| Perps Risk Check | `GET /derivatives` | perpetual funding and open interest across venues |
+| Swap Risk Check | `GET /onchain/networks/solana/tokens/{address}/info` | mint/freeze authority, honeypot, holders, top-10 share, trust score |
+| Swap Risk Check | `GET /onchain/networks/solana/tokens/{address}/pools` | deepest pool and its liquidity (slippage estimate) |
+| Swap Risk Check | `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour` | token volatility (ATR, realised) |
+| Swap Risk Check | `GET /onchain/networks/solana/pools/{pool}/trades` | last-hour buy/sell flow |
+| Token sheet chart | `GET /onchain/networks/solana/pools/{pool}/ohlcv/{tf}` | 1D / 7D / 30D price chart |
+
+The maths lives in `js/riskcore.js` (pure functions, unit-tested with hand-checked values in `tests/riskcore.test.mjs`). Without a proxy configured, Floor falls back to CoinGecko's public endpoints (30-minute candles over one day instead of hourly over seven).
+
+**The numbers.** True range = max(high − low, |high − previous close|, |low − previous close|); ATR seeds with the mean of the first 14 true ranges, then Wilder smoothing `ATR = (ATR × 13 + TR) / 14`. Realised daily volatility = standard deviation of close-to-close log returns × √(candles per day). Slippage estimate for a constant-product pool holding R in total: s / (R / 2) average slippage for a trade of s; Jupiter's live quote, shown above it, is the real number. Funding rates are shown per funding period as each venue reports them.
+
+## How Solana is used
+
+- **Wallets:** Phantom, Solflare and Backpack in the browser; Mobile Wallet Adapter on Android and Seeker (`@solana-mobile/wallet-standard-mobile`).
+- **Perps on Phoenix:** isolated market orders with a protective stop are built by Phoenix's API, signed in the user's wallet and sent to Solana. Orders route through Phoenix Flight with a disclosed 0.03% builder fee that Floor counts in the sizing.
+- **Swaps through Jupiter:** Jupiter Swap API order → wallet signs → Jupiter executes (RPC fallback).
+- **Onchain data:** balances from Solana RPC; token and pool data from CoinGecko's Solana onchain endpoints.
+- **Community:** sign-in by signing a message with a Solana wallet (Ed25519, verified on the server).
+
+## Built during the hackathon (1–15 Dec 2026)
+
+Every line here was written in the build window. Perp Sizer, the sizing engine, was started on 5 Dec and submitted to the Solana Foundation Perps hackathon; Floor started on 7 Dec on top of it.
+
+**New for Long Tail, built from 11 Dec: Risk Check** (`js/riskcore.js`, `js/riskcheck.js`, `js/cgdata.js`, `cg-proxy/`): CoinGecko ATR stops that feed the sizer, realised volatility, funding across venues, and the swap token check (security, liquidity, slippage, flow, volatility).
+
+Built 7–10 Dec (Floor, before Risk Check): Jupiter swaps with Jupiter safety signals, Pump.fun launches and trending tokens, token sheet with GeckoTerminal chart, portfolio, news relay, community (Cloudflare Worker + D1), beginner walkthrough, Mobile Wallet Adapter support, Android build for the dApp Store, Phoenix Flight builder fee.
 
 ## Run it
 
-It is a static site with no build step:
+Floor is a static site with no build step.
 
 ```
-python3 -m http.server 8000      # then open http://localhost:8000
-npm test                         # unit tests (Node 20+)
+python3 -m http.server 8000      # open http://localhost:8000
+npm test                         # 76 unit tests (Node 22+)
 ```
 
-Render deploys it from `render.yaml` as the static site `floor-app`.
+Settings are in `js/config.js` (all public values). Secrets live only in the Cloudflare Workers; see `.env.example`.
+
+**CoinGecko proxy** (`cg-proxy/`): create a Cloudflare Worker, paste `cg-proxy/worker.js` (built with `node cg-proxy/build.mjs`), add the secret `CG_API_KEY`, then put the Worker URL in `js/config.js` as `cgProxy`. The proxy forwards only the endpoints in the table above, with fixed parameters, and caches at the edge.
+
+Other servers: `news-relay/` (headlines) and `community/` (posts, Cloudflare D1), each with its own README.
 
 ## Layout
 
 ```
-index.html        the app: tab bar and five tabs
-js/shell.js       tab routing, wallet tab, service worker registration
-js/app.js         Trade and Markets screens (from Perp Sizer)
-js/risk.js ...    risk engine, Phoenix client, orders, pulse, trending (from Perp Sizer)
-sw.js             service worker: network first, offline fallback for the app's own files
-manifest.json     install metadata and icons
+index.html          the app: Trade, Markets, News, Community and Wallet tabs
+js/riskcore.js      Risk Check maths (ATR, volatility, slippage, flow, token checks, funding)
+js/riskcheck.js     Risk Check screens (perps card, swap panel)
+js/cgdata.js        CoinGecko client (proxy or public endpoints)
+js/app.js, risk.js  position sizer and Phoenix trading (from Perp Sizer)
+js/swap*.js         Jupiter swaps
+cg-proxy/           CoinGecko key proxy (Cloudflare Worker)
+community/          community API (Cloudflare Worker + D1)
+news-relay/         news headlines relay (Cloudflare Worker)
+tests/              unit tests
 ```
+
+## Screenshots
+
+See `docs/screenshots/`.
 
 ## Perp Sizer
 
-The Trade and Markets screens reuse [Perp Sizer](https://github.com/digitaliqd/perp-sizer), released under the MIT licence; its licence is kept in `LICENSE-perp-sizer`. Perp Sizer itself stays a separate, public project.
+The sizing engine reuses [Perp Sizer](https://github.com/digitaliqd/perp-sizer), released under the MIT licence; its licence is kept in `LICENSE-perp-sizer`.
 
-Not financial advice.
-
-
-## Phase B and C
-- **Markets → Solana tokens:** new Pump.fun launches and trending tokens from Jupiter, with safety flags and a Buy button into Swap (`js/launches.js`).
-- **News:** headlines from CoinDesk, Cointelegraph, Bitcoin Magazine and Solana's official news via a small Cloudflare Worker (`news-relay/`, see its README). Set `newsUrl` in `js/config.js`.
+Not financial advice. Trading perpetual futures and new tokens is high risk.
