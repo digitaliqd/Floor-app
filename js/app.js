@@ -334,7 +334,7 @@ function updateTicket(r) {
   kvItem(box, px(r.stop), 'stop, attached');
   kvItem(box, r.target && !r.targetWrong ? px(r.target) : 'none', 'target, attached');
   kvItem(box, px(r.liq), 'liquidation, this page');
-  if (flightActive()) kvItem(box, `${(flightFeeRate() * 100).toFixed(3)}% ≈ ${usd(r.notional * flightFeeRate())}`, 'Floor fee, added to Phoenix fees and counted in your risk');
+  if (flightActive() && !(preview && preview.withFee === false)) kvItem(box, `${(flightFeeRate() * 100).toFixed(3)}% ≈ ${usd(r.notional * flightFeeRate())}`, 'Floor fee, added to Phoenix fees and counted in your risk');
   if (preview) kvItem(box, preview.liq != null ? px(preview.liq) : 'not given', 'liquidation, Phoenix estimate', preview.liq != null ? 'good' : '');
   const blockers = r.wrongSide || r.targetWrong || r.oversized || r.liqDist <= r.stopDist;
   if (!wallet.pk) { neutral('Connect a wallet'); return; }

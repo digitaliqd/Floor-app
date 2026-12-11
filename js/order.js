@@ -60,9 +60,16 @@ export function orderRequest({ authority, market, trade, slippage = 0.005 }) {
 
 /** Ask Phoenix to build the order; returns its liquidation estimate and the instructions. */
 export async function previewOrder(args) {
-  const req = { ...orderRequest(args), ...(await flightFields()) };
-  const res = await buildIsolatedMarketOrder(req);
-  return { request: req, liq: res && res.estimatedLiquidationPriceUsd != null ? Number(res.estimatedLiquidationPriceUsd) : null,
+  const base = orderRequest(args);
+  const flight = await flightFields();
+  let req = { ...base, ...flight }; let res; let withFee = Object.keys(flight).length > 0;
+  try { res = await buildIsolatedMarketOrder(req); }
+  catch (e) {
+    // If Phoenix ever rejects the builder fields, build the order without the Floor fee rather than block the trade.
+    if (!withFee || !/flight|builder/i.test(String(e && e.message))) throw e;
+    req = base; withFee = false; res = await buildIsolatedMarketOrder(req);
+  }
+  return { request: req, withFee, liq: res && res.estimatedLiquidationPriceUsd != null ? Number(res.estimatedLiquidationPriceUsd) : null,
     instructions: (res && res.instructions) || [] };
 }
 
