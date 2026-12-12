@@ -97,7 +97,7 @@ async function runQuote() {
     const imp = Math.abs(Number(q.priceImpactPct || 0)) * 100;
     $('swImpact').textContent = imp < 0.01 ? '< 0.01%' : imp.toFixed(2) + '%';
     $('swImpact').className = imp > 3 ? 'bad' : imp > 1 ? 'warn' : '';
-    window.dispatchEvent(new CustomEvent('floor:swapquote', { detail: { from: st.from, to: st.to, usd: q.outUsdValue != null ? Number(q.outUsdValue) : null, impactPct: imp } }));
+    window.dispatchEvent(new CustomEvent('floor:swapquote', { detail: { from: st.from, to: st.to, usd: q.outUsdValue != null ? Number(q.outUsdValue) : null, impactPct: imp, feeBps: q.feeBps != null ? Number(q.feeBps) : null } }));
     $('swFee').textContent = q.feeBps != null ? (q.feeBps / 100).toFixed(2) + '%' : '—';
     $('swRoute').textContent = q.router === 'metis' ? 'Jupiter router' : q.router ? String(q.router) : 'Jupiter';
     $('swQuote').hidden = false;
@@ -108,6 +108,19 @@ async function runQuote() {
   }
   setGo();
 }
+// Risk Check's sizing asks for a dollar amount; convert it to the token being paid with.
+window.addEventListener('floor:swapsize', (e) => {
+  const usdAmt = Number(e.detail && e.detail.usd), p = Number(st.from.price);
+  if (!(usdAmt > 0)) return;
+  if (!(p > 0)) { $('swNote').textContent = `No ${st.from.symbol} price yet, so enter about $${usdAmt.toFixed(2)} worth yourself.`; return; }
+  const dec = Math.min(st.from.decimals, 6);
+  const amt = Math.floor((usdAmt / p) * 10 ** dec) / 10 ** dec;
+  if (!(amt > 0)) return;
+  const txt = amt.toFixed(dec);
+  $('swIn').value = txt.includes('.') ? txt.replace(/0+$/, '').replace(/\.$/, '') : txt;
+  requestQuote();
+  $('swIn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
 $('swIn').addEventListener('input', () => { $('swIn').value = $('swIn').value.replace(',', '.').replace(/[^\d.]/g, ''); requestQuote(); });
 $('swMax').addEventListener('click', () => {
   const b = st.bal[st.from.mint]; if (!(b > 0)) return;

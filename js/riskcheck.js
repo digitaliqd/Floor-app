@@ -3,7 +3,7 @@
 //        plus perpetual funding across venues from CoinGecko derivatives data.
 // Swap:  CoinGecko onchain token info, top pool, pool candles and trades -> security, liquidity, flow and
 //        volatility checks for the token being bought or sold.
-import { fromCoinOhlc, fromPoolOhlcv, atr, dailyVol, atrStops, poolSlippage, flow, tokenChecks, fundingRows, median, verdict, tradeItems } from './riskcore.js';
+import { fromCoinOhlc, fromPoolOhlcv, atr, dailyVol, atrStops, poolSlippage, flow, tokenChecks, fundingRows, median, verdict, tradeItems, swapSize, STOP_KS } from './riskcore.js';
 import { coinId, coinCandles, derivatives, tokenInfo, tokenPools, poolCandles, poolTrades, hasKey } from './cgdata.js';
 
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
@@ -95,7 +95,7 @@ if (typeof document !== 'undefined' && document.getElementById('rcPerp')) {
   $('rcPRun').addEventListener('click', () => { P.base = null; loadPerp(); });
 
   // ---------------- Swap ----------------
-  const W = { tok: null, data: null, usd: null, seq: 0, timer: null };
+  const W = { tok: null, data: null, usd: null, seq: 0, timer: null, buying: false, feeRate: null, k: 2, risk: defaultRisk() };
   async function loadSwap() {
     const t = W.tok; if (!t) return;
     const my = ++W.seq; W.data = null; $('rcSErr').textContent = ''; $('rcSState').textContent = 'loading'; $('rcSState').className = 'live';
@@ -135,12 +135,67 @@ if (typeof document !== 'undefined' && document.getElementById('rcPerp')) {
     showVerdict($('rcSVerdict'), items);
     $('rcSPool').textContent = d.top ? `Top pool: ${d.top.name}${d.top.dex ? ' on ' + d.top.dex : ''}. Slippage is a constant-product estimate; Jupiter's quote above is the live number.` : '';
     $('rcSSrc').textContent = src();
+    drawSize();
   }
+
+  // ---- risk-based sizing for a buy: how much to spend so selling at the stop loses about the chosen amount
+  function defaultRisk() {
+    try { const v = parseFloat(localStorage.getItem('floor.swaprisk.v1')); if (v > 0) return v; } catch {}
+    try { const p = JSON.parse(localStorage.getItem('perpsizer.v1')) || {}; const r = (parseFloat(p.bal) * parseFloat(p.risk)) / 100; if (r > 0) return +r.toFixed(2); } catch {}
+    return 10;
+  }
+  const money = (v) => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function drawSize() {
+    const box = $('rcSSize'); const d = W.data;
+    if (!W.buying || !d) { box.hidden = true; return; }
+    box.hidden = false;
+    const inp = $('rcSRisk'); if (document.activeElement !== inp) inp.value = W.risk > 0 ? String(W.risk) : '';
+    const out = $('rcSOut'), use = $('rcSUse'), stops = $('rcSStops');
+    use.hidden = true;
+    if (!d.a) { stops.replaceChildren(); out.textContent = 'Not enough hourly price history yet to size from volatility (it needs 15 hours of trading).'; return; }
+    const R = d.top ? d.top.reserve : null;
+    const f = W.feeRate != null ? W.feeRate : 0.001; // Jupiter's quoted fee once there is a quote
+    stops.replaceChildren(...STOP_KS.map(({ k, label }) => {
+      const pct = k * d.a.atrPct;
+      const b = el('button', 'btn sm rcStop'); b.type = 'button'; b.setAttribute('aria-pressed', String(k === W.k));
+      b.append(el('strong', null, `${label} ${k}× ATR`), el('span', null, pct < 1 ? `${fmtPx(d.a.last * (1 - pct))} · −${(pct * 100).toFixed(1)}%` : 'too wide'));
+      b.disabled = !(pct < 1);
+      b.addEventListener('click', () => { W.k = k; drawSize(); });
+      return b;
+    }));
+    if (!(W.risk > 0)) { out.textContent = 'Enter how much you can lose on this trade.'; return; }
+    const r = swapSize({ riskUsd: W.risk, atrPct: d.a.atrPct, k: W.k, reserveUsd: R, feeRate: f });
+    if (!r) { out.textContent = 'That stop is too wide to size from. Pick a tighter one.'; return; }
+    const stopPx = d.a.last * (1 - r.stopPct);
+    out.replaceChildren(el('strong', null, `Buy about ${money(r.size)}`), ' and sell if it falls to ', el('strong', null, '$' + fmtPx(stopPx)),
+      ` (−${(r.stopPct * 100).toFixed(1)}%). That loses about ${money(r.lossAtStop)}, counting ${(r.costPct * 100).toFixed(2)}% for fees and estimated slippage on the way in and out.`);
+    if (r.capped) out.append(el('span', 'rcCap', ` Capped by liquidity: the top pool takes only about ${money(r.cap)} at 1% slippage, so this risks less than you chose.`));
+    if (!R) out.append(' No pool depth from CoinGecko, so slippage is not counted.');
+    const buy = Math.floor(r.size * 100) / 100;
+    use.hidden = false; use.textContent = `Use ${money(buy)} as the amount`; use.dataset.usd = String(buy);
+  }
+  $('rcSRisk').addEventListener('input', (e) => {
+    const v = parseFloat(String(e.target.value).replace(',', '.'));
+    W.risk = v > 0 ? v : 0;
+    if (W.risk > 0) { try { localStorage.setItem('floor.swaprisk.v1', String(W.risk)); } catch {} }
+    drawSize();
+  });
+  $('rcSUse').addEventListener('click', (e) => {
+    const usd = Number(e.currentTarget.dataset.usd);
+    if (usd > 0) window.dispatchEvent(new CustomEvent('floor:swapsize', { detail: { usd } }));
+  });
+
   window.addEventListener('floor:swappair', (e) => {
     const s = subjectOf(e.detail.from, e.detail.to);
-    if (!s || (W.tok && W.tok.mint === s.mint)) return;
+    if (!s) return;
+    W.buying = !!(e.detail.to && s.mint === e.detail.to.mint);
+    if (W.tok && W.tok.mint === s.mint) { drawSwap(); return; }
     W.tok = s; W.usd = null; clearTimeout(W.timer); W.timer = setTimeout(loadSwap, 600); drawSwap();
   });
-  window.addEventListener('floor:swapquote', (e) => { W.usd = e.detail.usd || null; drawSwap(); });
+  window.addEventListener('floor:swapquote', (e) => {
+    W.usd = e.detail.usd || null;
+    if (e.detail.feeBps != null && Number(e.detail.feeBps) >= 0) W.feeRate = Number(e.detail.feeBps) / 1e4;
+    drawSwap();
+  });
   $('rcSRun').addEventListener('click', loadSwap);
 }

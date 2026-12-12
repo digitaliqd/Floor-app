@@ -292,6 +292,15 @@
           </div>
           <div id="rcSVerdict"></div>
           <ul class="tsSafe" id="rcSItems"></ul>
+          <div class="rcSize" id="rcSSize" hidden>
+            <h3>Size this buy from your risk</h3>
+            <p class="opt fine">Choose how much you can lose and where you would sell. Floor works out how much to buy.</p>
+            <div class="rcRisk"><label for="rcSRisk">You can lose</label><span class="rcRiskIn"><span aria-hidden="true">$</span><input id="rcSRisk" type="text" inputmode="decimal" autocomplete="off" aria-describedby="rcSHint"></span></div>
+            <div class="rcStops" id="rcSStops" role="group" aria-label="Where you would sell"></div>
+            <p class="rcSizeOut" id="rcSOut" role="status"></p>
+            <button class="btn dark wide" id="rcSUse" type="button" hidden></button>
+            <p class="opt fine" id="rcSHint">Solana swaps have no stop order: you sell at the stop yourself, and fast moves can lose more. The size counts swap fees and estimated slippage on both the buy and the sell, and is capped so the buy's slippage stays under 1%.</p>
+          </div>
           <p class="opt fine" id="rcSPool"></p>
           <p class="cmNote bad" id="rcSErr" role="status"></p>
           <p class="opt fine">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · <span id="rcSSrc"></span>. Not financial advice.</p>

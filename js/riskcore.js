@@ -146,3 +146,32 @@ export function tradeItems({ entry, stop, long, atrAbs, atrPct, dayVol, slippage
   if (flowRes && flowRes.sellShare != null && flowRes.trades >= 10) items.push({ level: flowRes.sellShare > 0.65 ? 'warn' : 'ok', text: `Last hour: ${(flowRes.sellShare * 100).toFixed(0)}% of traded volume was selling (${flowRes.trades} trades)` });
   return items;
 }
+
+/**
+ * Risk-based size for a spot buy: how much to spend so that selling at the stop loses about riskUsd.
+ *
+ * A Solana swap has no stop order, so the stop is the price where the trader plans to sell.
+ * The stop sits k hourly ATRs below the price (d = k x atrPct). Buying and selling each pay the
+ * swap fee f and the constant-product slippage of the pool, slip(s) = s / (R / 2). The loss at the
+ * stop on a buy of s dollars is therefore
+ *     L(s) = s(d + 2f) + 2 s slip(s) = s(d + 2f) + 4 s^2 / R,
+ * and the size is the positive root of L(s) = riskUsd. Without pool data the slippage term drops out.
+ * The size is capped so the buy's estimated slippage stays at or under maxSlip.
+ * Returns { size, stopPct, slipPct, costPct, lossAtStop, capped, cap } or null if inputs are unusable.
+ */
+export function swapSize({ riskUsd, atrPct, k = 2, reserveUsd = null, feeRate = 0, maxSlip = 0.01 }) {
+  if (!(riskUsd > 0) || !(atrPct > 0) || !(k > 0) || !(feeRate >= 0) || !(maxSlip > 0)) return null;
+  const d = k * atrPct;
+  if (!(d < 1)) return null; // a stop at or below zero is not a stop
+  const R = reserveUsd > 0 ? reserveUsd : null;
+  const b = d + 2 * feeRate;
+  let s;
+  if (R) { const a = 4 / R; s = (-b + Math.sqrt(b * b + 4 * a * riskUsd)) / (2 * a); }
+  else s = riskUsd / b;
+  const cap = R ? maxSlip * (R / 2) : null;
+  const capped = cap != null && s > cap;
+  const size = capped ? cap : s;
+  const slipPct = R ? poolSlippage(size, R) : 0;
+  const costPct = 2 * feeRate + 2 * slipPct;
+  return { size, stopPct: d, slipPct, costPct, lossAtStop: size * (d + costPct), capped, cap };
+}
