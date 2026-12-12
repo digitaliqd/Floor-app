@@ -97,7 +97,7 @@ async function runQuote() {
     const imp = Math.abs(Number(q.priceImpactPct || 0)) * 100;
     $('swImpact').textContent = imp < 0.01 ? '< 0.01%' : imp.toFixed(2) + '%';
     $('swImpact').className = imp > 3 ? 'bad' : imp > 1 ? 'warn' : '';
-    window.dispatchEvent(new CustomEvent('floor:swapquote', { detail: { from: st.from, to: st.to, usd: q.outUsdValue != null ? Number(q.outUsdValue) : null, impactPct: imp, feeBps: q.feeBps != null ? Number(q.feeBps) : null } }));
+    window.dispatchEvent(new CustomEvent('floor:swapquote', { detail: { from: st.from, to: st.to, usd: q.outUsdValue != null ? Number(q.outUsdValue) : null, impactPct: imp, feeBps: q.feeBps != null ? Number(q.feeBps) : null, inUsd: st.from.price > 0 ? inn * st.from.price : null } }));
     $('swFee').textContent = q.feeBps != null ? (q.feeBps / 100).toFixed(2) + '%' : '—';
     $('swRoute').textContent = q.router === 'metis' ? 'Jupiter router' : q.router ? String(q.router) : 'Jupiter';
     $('swQuote').hidden = false;
