@@ -46,3 +46,22 @@ test('unusable inputs give null', () => {
   assert.equal(swapSize({ riskUsd: 10, atrPct: 0.4, k: 3 }), null); // stop below zero
   assert.equal(swapSize({ riskUsd: 10, atrPct: 0.01, feeRate: -1 }), null);
 });
+
+import { effectiveReserve } from '../js/riskcore.js';
+
+test('live quote with more impact than the model makes the pool shallower (seen live: $285.55 at 0.81% on an $80.6K pool)', () => {
+  const r = effectiveReserve(80625, 285.55, 0.81);
+  assert.equal(r.calibrated, true);
+  close(r.reserve, (2 * 285.55) / 0.0081);           // about $70.5K
+  close(poolSlippage(285.55, r.reserve), 0.0081);      // the model now reproduces the quote
+  const s = swapSize({ riskUsd: 10, atrPct: 0.00943, k: 2, reserveUsd: r.reserve, feeRate: 0.001 });
+  const s0 = swapSize({ riskUsd: 10, atrPct: 0.00943, k: 2, reserveUsd: 80625, feeRate: 0.001 });
+  assert.ok(s.size < s0.size); close(s.lossAtStop, 10);
+});
+
+test('a quote with less impact than the model never makes the pool deeper; tiny impacts are ignored', () => {
+  assert.deepEqual(effectiveReserve(80625, 285.55, 0.2), { reserve: 80625, calibrated: false });
+  assert.deepEqual(effectiveReserve(80625, 285.55, 0.01), { reserve: 80625, calibrated: false });
+  assert.deepEqual(effectiveReserve(80625, null, 2), { reserve: 80625, calibrated: false });
+  assert.deepEqual(effectiveReserve(null, 100, 1), { reserve: null, calibrated: false });
+});

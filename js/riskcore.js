@@ -175,3 +175,18 @@ export function swapSize({ riskUsd, atrPct, k = 2, reserveUsd = null, feeRate = 
   const costPct = 2 * feeRate + 2 * slipPct;
   return { size, stopPct: d, slipPct, costPct, lossAtStop: size * (d + costPct), capped, cap };
 }
+
+/**
+ * Pool depth to size against: CoinGecko's reserve, made shallower when a live quote for quoteUsd shows a
+ * larger price impact (impactPct, in percent) than the constant-product model predicts. The model gives
+ * impact = s / (R / 2), so the depth implied by the quote is R = 2s / impact. Never deeper than the reserve;
+ * impacts under 0.05% are treated as noise. Returns { reserve, calibrated }.
+ */
+export function effectiveReserve(reserveUsd, quoteUsd, impactPct) {
+  if (!(reserveUsd > 0)) return { reserve: null, calibrated: false };
+  if (quoteUsd > 0 && impactPct >= 0.05) {
+    const rq = (2 * quoteUsd) / (impactPct / 100);
+    if (rq < reserveUsd) return { reserve: rq, calibrated: true };
+  }
+  return { reserve: reserveUsd, calibrated: false };
+}
