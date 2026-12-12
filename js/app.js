@@ -6,6 +6,7 @@ import { previewOrder, signAndSend, flightActive, flightFeeRate } from './order.
 import { watchPulse, rank, VIEWS, fundingSide } from './pulse.js';
 import { fetchTrending } from './trending.js';
 import { CONFIG } from './config.js';
+import { rebaseLevels } from './levels.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'perpsizer.v1';
@@ -244,14 +245,15 @@ async function loadMarkets() {
     markets = await listMarkets();
     const sel = $('market'); sel.replaceChildren();
     for (const m of markets) {
-      const o = new Option(`${m.base}${m.maxLeverage ? ' · up to ' + m.maxLeverage + '×' : ''}`, m.symbol);
+      const o = new Option(`${m.base}${m.maxLeverage ? ' · ' + m.maxLeverage + '×' : ''}`, m.symbol); // short: the select is narrow on phones
       sel.append(o);
     }
     if (!markets.length) throw new Error('no markets');
     const pick = markets.find((m) => m.symbol === S.symbol) || markets.find((m) => m.base === 'SOL') || markets[0];
     sel.value = pick.symbol;
     net(`Phoenix · ${markets.length} markets`, true);
-    await selectMarket(pick.symbol, !S.symbol || S.symbol !== pick.symbol);
+    // Same market as last visit: re-base the saved levels on today's price rather than trusting them.
+    await selectMarket(pick.symbol, !S.symbol || S.symbol !== pick.symbol ? true : 'rebase');
   } catch (e) {
     net('Phoenix unavailable', false);
     $('marketNote').textContent = 'Could not reach Phoenix right now (' + e.message + '). Use "Other exchange" to size by hand.';
@@ -277,6 +279,16 @@ async function selectMarket(symbol, resetLevels) {
 }
 
 function applyPrice(p, resetLevels) {
+  if (resetLevels === 'rebase') {
+    // Phoenix fills at market, so the entry is the live price; keep the user's levels only if they still fit it.
+    S.follow = true;
+    const r = rebaseLevels({ entry: S.entry, stop: S.stop, tp: S.tp, side: S.side }, p);
+    S.entry = p; // set first: price decimals follow the live price
+    S.entry = roundPx(p);
+    if (!r.kept) { S.stop = roundPx(r.stop); S.tp = r.tp == null ? '' : roundPx(r.tp); } // kept: leave the user's exact numbers
+    if (!r.kept) { S.p2 = roundPx(S.side === 'long' ? p * 1.02 : p * 0.98); S.s2 = S.entry; }
+    fill(); render(); return;
+  }
   if (resetLevels) {
     // a new market: start with a 3% stop and a 2R target so the page is never blank
     S.entry = p; // set first: price decimals follow the new price, not the last market's
