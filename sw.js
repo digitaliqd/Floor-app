@@ -1,6 +1,6 @@
 // Floor service worker: network first for the app's own files (so updates show at once),
 // falling back to the cache offline. Market data, wallets and other sites are never cached.
-const CACHE = 'floor-v25';
+const CACHE = 'floor-v26';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/shell.js', 'js/risk.js', 'js/phoenix.js',
   'js/order.js', 'js/wallet.js', 'js/pulse.js', 'js/trending.js', 'js/config.js', 'js/swap.js', 'js/swapui.js', 'js/launches.js', 'js/news.js', 'news-relay/feeds.js', 'js/portfolio.js', 'js/token.js', 'js/tour.js', 'js/community.js', 'community/core.js', 'js/riskcore.js', 'js/cgdata.js', 'js/riskcheck.js', 'manifest.json', 'icons/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

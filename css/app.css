@@ -383,3 +383,6 @@ body.sheetOpen{overflow:hidden}
 /* stop slide: the size glows while it counts */
 #oNotional{transition:color .35s ease}
 #oNotional.pop{color:var(--org)}
+/* the position size scales to its own column so large sizes never run into the figures beside it */
+.hero > div:first-child{container-type:inline-size;min-width:0}
+@supports (font-size:1cqi){.hero .big{font-size:clamp(30px,15.5cqi,68px)}}
