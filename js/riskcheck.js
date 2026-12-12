@@ -28,7 +28,7 @@ if (typeof document !== 'undefined' && document.getElementById('rcPerp')) {
     const v = verdict(items); const d = el('div', 'rcVerdict ' + v.level);
     d.append(el('strong', null, v.title), el('span', null, ' ' + v.text)); box.replaceChildren(d);
   }
-  const src = () => (hasKey() ? 'CoinGecko API' : 'CoinGecko public API');
+  const src = () => (hasKey() ? 'Pro data via Floor proxy' : 'public endpoints');
 
   // ---------------- Perps ----------------
   const P = { base: null, perp: null, vol: null, fund: null, seq: 0, timer: null };
@@ -102,8 +102,11 @@ if (typeof document !== 'undefined' && document.getElementById('rcPerp')) {
     drawSwap();
     try {
       const [info, pools] = await Promise.all([tokenInfo(t.mint).catch(() => null), tokenPools(t.mint)]);
-      const top = (pools.data || []).map((p) => ({ address: p.attributes.address, name: p.attributes.name, reserve: parseFloat(p.attributes.reserve_in_usd), dex: p.relationships && p.relationships.dex && p.relationships.dex.data && p.relationships.dex.data.id }))
-        .filter((p) => p.reserve > 0).sort((a, b) => b.reserve - a.reserve)[0];
+      const all = (pools.data || []).map((p) => ({ address: p.attributes.address, name: p.attributes.name, reserve: parseFloat(p.attributes.reserve_in_usd), dex: p.relationships && p.relationships.dex && p.relationships.dex.data && p.relationships.dex.data.id, base: p.relationships && p.relationships.base_token && p.relationships.base_token.data && p.relationships.base_token.data.id }))
+        .filter((p) => p.reserve > 0);
+      // Prefer pools where this token is the base side: a pool that only quotes it in SOL says little about the token itself.
+      const own = all.filter((p) => typeof p.base === 'string' && p.base.endsWith(t.mint));
+      const top = (own.length ? own : all).sort((a, b) => b.reserve - a.reserve)[0];
       let candles = [], trades = null;
       if (top) {
         const [o, tr] = await Promise.all([poolCandles(top.address, t.mint).catch(() => null), poolTrades(top.address).catch(() => null)]);

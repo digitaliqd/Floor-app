@@ -263,7 +263,7 @@ body[data-view=simple] .pro{display:none!important}
 .lnRisk{font-size:12px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lnRisk::before{font-weight:700;margin-right:5px}
 .lnRisk.ok{color:var(--ok)}.lnRisk.ok::before{content:"✓"}
-.lnRisk.warn::before{content:"!";color:var(--org)}
+.lnRisk.warn{gap:0;padding:0;list-style:none}li.lnRisk.warn{display:list-item}div.lnRisk.warn{display:block}span.lnRisk.warn{display:inline}.lnRisk.warn::before{content:"!";color:var(--org)}
 .lnRisk.bad{color:var(--org);font-weight:600}.lnRisk.bad::before{content:"✕"}
 .lnBuy{min-height:40px;padding:0 14px}
 @media (max-width:640px){.lnList{grid-template-columns:1fr}}
