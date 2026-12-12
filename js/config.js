@@ -14,6 +14,6 @@ export const CONFIG = {
   // Community API (community/worker.js on Cloudflare with a D1 database). Empty = tab shows "being set up".
   communityUrl: 'https://floor-community.digitaliqdd.workers.dev',
   // CoinGecko API proxy (cg-proxy/worker.js on Cloudflare; holds the API key). Empty = CoinGecko's public endpoints.
-  cgProxy: '',
+  cgProxy: 'https://floor-cg.digitaliqdd.workers.dev',
   newsUrl: 'https://floor-news.digitaliqdd.workers.dev/news',
 };
