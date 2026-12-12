@@ -141,7 +141,7 @@ export function tradeItems({ entry, stop, long, atrAbs, atrPct, dayVol, slippage
     else items.push({ level: 'ok', text: `Your stop is ${inAtr.toFixed(2)}× the hourly ATR away` });
   }
   if (atrPct != null) items.push({ level: atrPct > 0.03 ? 'warn' : 'ok', text: `Typical hourly move (ATR): ${(atrPct * 100).toFixed(2)}% of price` });
-  if (dayVol != null) items.push({ level: dayVol > 0.1 ? 'warn' : 'ok', text: `Daily volatility (realised): ${(dayVol * 100).toFixed(1)}%` });
+  if (dayVol != null) items.push({ level: dayVol > 0.1 ? 'warn' : 'ok', text: `Daily volatility (realised, last 48 h): ${(dayVol * 100).toFixed(1)}%` });
   if (slippage != null) items.push({ level: slippage > 0.02 ? 'bad' : slippage > 0.005 ? 'warn' : 'ok', text: `Estimated slippage for $${Math.round(sizeUsd).toLocaleString('en-US')} in the top pool: ${(slippage * 100).toFixed(2)}%` });
   if (flowRes && flowRes.sellShare != null && flowRes.trades >= 10) items.push({ level: flowRes.sellShare > 0.65 ? 'warn' : 'ok', text: `Last hour: ${(flowRes.sellShare * 100).toFixed(0)}% of traded volume was selling (${flowRes.trades} trades)` });
   return items;
