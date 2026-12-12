@@ -24,7 +24,7 @@ Most retail losses on perps are not bad calls, they are bad sizing: a stop place
 
 ## How CoinGecko API is used
 
-All CoinGecko calls go through `cg-proxy/`, a Cloudflare Worker that holds the API key (Analyst plan). The key is never in the app or this repo. Each screen that shows CoinGecko data carries an attribution next to it, worded as in CoinGecko's attribution guide ("Powered by CoinGecko API" or "Data provided by CoinGecko", linked).
+All CoinGecko calls go through `cg-proxy/`, a Cloudflare Worker that holds the API key (Analyst plan). The key is never in the app or this repo. Each screen that shows CoinGecko data carries an attribution next to it, following CoinGecko's attribution guide: the Risk Check cards show the official CoinGecko API logo (unmodified, from the CoinGecko brand kit, light and dark versions in `brand/coingecko/`) linked to the API page with "Data powered by" beside it, and other screens use the guide's text wording ("Source: CoinGecko", "Data provided by CoinGecko").
 
 | Floor feature | CoinGecko endpoint | Used for |
 | --- | --- | --- |
