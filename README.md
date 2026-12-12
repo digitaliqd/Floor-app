@@ -24,7 +24,7 @@ Most retail losses on perps are not bad calls, they are bad sizing: a stop place
 
 ## How CoinGecko API is used
 
-All CoinGecko calls go through `cg-proxy/`, a Cloudflare Worker that holds the API key (Analyst plan). The key is never in the app or this repo. Each screen that shows CoinGecko data says "Data by CoinGecko API".
+All CoinGecko calls go through `cg-proxy/`, a Cloudflare Worker that holds the API key (Analyst plan). The key is never in the app or this repo. Each screen that shows CoinGecko data carries an attribution next to it, worded as in CoinGecko's attribution guide ("Powered by CoinGecko API" or "Data provided by CoinGecko", linked).
 
 | Floor feature | CoinGecko endpoint | Used for |
 | --- | --- | --- |
@@ -96,10 +96,8 @@ Live from floortrade.fun on Dec 11, 2026.
 | Risk-based perp sizing (Phoenix) | Risk Check: ATR stops and funding (CoinGecko) |
 |---|---|
 | ![Perp sizing](docs/screenshots/1-perp-sizing.jpg) | ![Risk Check](docs/screenshots/2-risk-check.jpg) |
-| **Swap with safety and Risk Check on a long-tail token** | **Token detail sheet** |
-| ![Swap risk check](docs/screenshots/3-swap-risk-check.jpg) | ![Token detail](docs/screenshots/4-token-detail.jpg) |
-| **Risk-based sizing for a spot buy (new)** | |
-| ![Spot sizing](docs/screenshots/5-spot-sizing.jpg) | |
+| **Swap with safety and Risk Check on a long-tail token** | **Risk-based sizing for a spot buy** |
+| ![Swap risk check](docs/screenshots/3-swap-risk-check.jpg) | ![Spot sizing](docs/screenshots/4-spot-sizing.jpg) |
 
 ## Perp Sizer
 
