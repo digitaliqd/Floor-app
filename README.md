@@ -88,7 +88,13 @@ tests/              unit tests
 
 ## Screenshots
 
-See `docs/screenshots/`.
+Live from floortrade.fun on Dec 11, 2026.
+
+| Risk-based perp sizing (Phoenix) | Risk Check: ATR stops and funding (CoinGecko) |
+|---|---|
+| ![Perp sizing](docs/screenshots/1-perp-sizing.jpg) | ![Risk Check](docs/screenshots/2-risk-check.jpg) |
+| **Swap with safety and Risk Check on a long-tail token** | **Token detail sheet** |
+| ![Swap risk check](docs/screenshots/3-swap-risk-check.jpg) | ![Token detail](docs/screenshots/4-token-detail.jpg) |
 
 ## Perp Sizer
 
