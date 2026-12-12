@@ -21,6 +21,7 @@ const WKEY = 'floor.watch.v1';
 const watch = new Set((() => { try { const a = JSON.parse(localStorage.getItem(WKEY)); return Array.isArray(a) ? a.map(String) : []; } catch { return []; } })());
 const saveWatch = () => { try { localStorage.setItem(WKEY, JSON.stringify([...watch])); } catch {} };
 let preview = null;
+let stopAnim = null; // the stop sliding to a new level (display only)
 
 function load() { try { return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { return { ...DEFAULTS }; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
@@ -100,6 +101,8 @@ function warnings(r, i) {
 }
 
 function render() {
+  // any real render (typing, a price tick) ends a slide and shows the final numbers
+  if (stopAnim) { cancelAnimationFrame(stopAnim.raf); stopAnim = null; $('oNotional').classList.remove('pop'); }
   watchUi();
   save();
   const i = engineInput();
@@ -428,8 +431,25 @@ function flipSide(side) {
 // Risk Check can set the stop (e.g. a volatility-based stop); sizing then recomputes from the user's risk.
 window.addEventListener('floor:setstop', (e) => {
   const p = e.detail && Number(e.detail.price); if (!(p > 0)) return;
-  S.stop = roundPx(p); $('stop').value = S.stop; render();
+  animateStop(num(S.stop), roundPx(p));
 });
+// Set the stop, then let it slide along the price bar from the old level while the size counts to its
+// new value. The state is final before the first frame (saved, sent to Risk Check); frames only redraw.
+function animateStop(from, to) {
+  S.stop = to; $('stop').value = S.stop; preview = null; render();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !(from > 0) || from === to || !sizeTrade(engineInput({ stop: from }))) return;
+  const a = { raf: 0 }, t0 = performance.now(), dur = 560, ease = (t) => 1 - Math.pow(1 - t, 3);
+  const frame = (now) => {
+    if (stopAnim !== a) return;
+    const t = Math.min(1, (now - t0) / dur);
+    if (t >= 1) { stopAnim = null; $('oNotional').classList.remove('pop'); render(); return; }
+    const r = sizeTrade(engineInput({ stop: from + (to - from) * ease(t) }));
+    if (r) { drawScale(r); setText('oNotional', usd(r.notional, r.notional >= 1e5 ? 0 : 2)); setText('oQty', qtyf(r.qty) + ' ' + baseName()); setText('oDist', pct(r.stopDist)); }
+    a.raf = requestAnimationFrame(frame);
+  };
+  stopAnim = a; $('oNotional').classList.add('pop'); a.raf = requestAnimationFrame(frame);
+}
 $('venuePhoenix').addEventListener('click', () => { S.venue = 'phoenix'; fill(); render(); if (!markets.length) loadMarkets(); });
 $('venueOther').addEventListener('click', () => { S.venue = 'other'; S.follow = false; S.asset = ''; fill(); render(); });
 document.querySelectorAll('[data-risk]').forEach((b) => b.addEventListener('click', () => { S.risk = Number(b.dataset.risk); fill(); render(); }));

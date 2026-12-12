@@ -379,3 +379,7 @@ body.sheetOpen{overflow:hidden}
 .rcSizeOut{font-size:14.5px;margin:8px 0 10px;line-height:1.5}
 .rcCap{color:var(--org)}
 #rcSUse{margin-bottom:6px}
+
+/* stop slide: the size glows while it counts */
+#oNotional{transition:color .35s ease}
+#oNotional.pop{color:var(--org)}
